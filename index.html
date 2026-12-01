@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#b30d28">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>LPG Billing – National Puzhayoram</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#16181d;--mut:#5d646e;--line:#e2e5e9;--pan:#f3f5f7;--in:#fff;--red:#c8102e;--band:#b30d28;--sl:#2e5b7a;--ok:#1d7a4b;--warn:#9a5300}
+/* older browsers without light-dark(): light colours, and dark colours when the phone is in dark mode */
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#121417;--ink:#eceef1;--mut:#9ca3ad;--line:#2b2f36;--pan:#1b1e23;--in:#15181c;--red:#ff6b7d;--band:#6e0a1a;--sl:#86b7d9;--ok:#62d49d;--warn:#f2b660}}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fff,#121417);--ink:light-dark(#16181d,#eceef1);--mut:light-dark(#5d646e,#9ca3ad);--line:light-dark(#e2e5e9,#2b2f36);--pan:light-dark(#f3f5f7,#1b1e23);--in:light-dark(#fff,#15181c);--red:light-dark(#c8102e,#ff6b7d);--band:light-dark(#b30d28,#6e0a1a);--sl:light-dark(#2e5b7a,#86b7d9);--ok:light-dark(#1d7a4b,#62d49d);--warn:light-dark(#9a5300,#f2b660)}}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,14px)}
+header{background:var(--band);color:#fff;padding-top:18px}
+header h1{font-size:clamp(22px,3.6vw,34px);line-height:1.1;margin:0;font-weight:800;text-wrap:balance}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+.top{display:flex;gap:14px;align-items:center}
+.cyl{width:40px;height:54px;flex:none}
+nav{display:flex;gap:2px;overflow-x:auto;margin-top:14px}
+nav a{flex:none;color:#fff;text-decoration:none;padding:11px 14px;font-weight:600;font-size:15px;border-radius:10px 10px 0 0;opacity:.85}
+nav a[aria-current=true]{background:var(--bg);color:var(--ink);opacity:1}
+main{padding:22px 0 60px}
+h2{font-size:clamp(22px,3vw,28px);line-height:1.15;margin:0 0 4px}
+h3{font-size:17px;margin:22px 0 8px}
+.mut{color:var(--mut);font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.sp{justify-content:space-between}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mut);font-weight:500}
+input,select,textarea{font:16px Figtree,sans-serif;color:var(--ink);background:var(--in);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;font-variant-numeric:tabular-nums;width:100%}
+textarea{min-height:220px;font:14px/1.5 ui-monospace,Menlo,monospace}
+input[type=checkbox]{width:22px;min-height:22px}
+:focus-visible{outline:3px solid var(--sl);outline-offset:1px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:9px 16px;border-radius:9px;border:1px solid var(--line);background:var(--pan);color:var(--ink);font:600 15px Figtree,sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.p{background:var(--red);border-color:var(--red);color:#fff}
+.btn.wa{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.btn.s{min-height:36px;padding:5px 11px;font-size:14px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:16px 0}
+.kpi{background:var(--bg);padding:12px 14px;box-shadow:0 0 0 .5px var(--line)}
+.kpi b{display:block;font-size:clamp(19px,2.4vw,26px);line-height:1.15;font-weight:800;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mut)}
+.kpi.r b{color:var(--red)}.kpi.g b{color:var(--ok)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-size:13px;color:var(--mut);font-weight:600;text-align:left;padding:8px 6px;border-bottom:2px solid var(--ink);white-space:nowrap}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+.n{text-align:right;white-space:nowrap}
+td input{min-height:40px;padding:6px 8px}
+td.n input{text-align:right;min-width:90px}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--pan)}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;white-space:nowrap;background:var(--pan);color:var(--mut)}
+.pill.ok{background:#e3f4ea;background:light-dark(#e3f4ea,#16301f);color:var(--ok)}
+.pill.due{background:#fde8eb;background:light-dark(#fde8eb,#3a1419);color:var(--red)}
+.pill.wait{background:#fff2df;background:light-dark(#fff2df,#33260f);color:var(--warn)}
+.card{background:var(--pan);border-radius:14px;padding:18px}
+.big{font-size:clamp(34px,6vw,52px);font-weight:800;line-height:1.05;white-space:nowrap}
+.rbox{border:2px solid var(--line)}.rbig{font-size:clamp(26px,5vw,34px);font-weight:800;line-height:1.1;margin:4px 0 12px}.rgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px 16px;margin:0 0 12px}.rgrid span{display:block;color:var(--mut);font-size:13px}.rgrid b{font-size:18px;font-weight:800}
+.acc{border:1px solid var(--line);border-radius:14px;padding:14px 18px 18px;margin:14px 0 22px;background:var(--bg)}
+.acc-h{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px;align-items:baseline;border-bottom:2px solid var(--ink);padding-bottom:8px}
+.acc-h h3{margin:0;font-size:20px;font-weight:800}
+.acc h4{font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--mut);margin:16px 0 8px;font-weight:700}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.fig{background:var(--pan);border-radius:10px;padding:9px 12px}
+.fig span{display:block;font-size:12.5px;line-height:1.3;color:var(--mut);font-weight:500}
+.fig b{display:block;font-size:18px;font-weight:700;white-space:nowrap}
+.fig.k b{font-weight:800;font-size:20px}
+.fig.hi{background:var(--band);color:#fff}.fig.hi span{color:#fff;opacity:.9}.fig.hi b{font-size:24px;font-weight:800}
+.calc{margin:8px 0 0;font-size:14px}
+table.acct tfoot th,table.acct tr.mt td{border-top:2px solid var(--ink);color:var(--ink);font-size:14px}
+table.acct tr.mh th{background:var(--pan);color:var(--ink);font-size:15px;border-bottom:1px solid var(--line);padding-top:10px}
+.fcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:12px}
+.fc{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--bg);display:flex;flex-direction:column;gap:10px}
+.fc.isdue{border-left:5px solid var(--red)}
+.fch{display:flex;gap:12px;align-items:flex-start}
+.fno{font-size:30px;font-weight:800;line-height:1;min-width:66px}
+.fnm{font-size:18px;font-weight:800;line-height:1.25}
+.role{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:6px;padding:1px 6px;margin-top:4px;color:var(--mut)}
+.fd{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:0;font-size:14.5px}
+.fd dt{color:var(--mut)}.fd dd{margin:0;text-align:right;font-weight:600;white-space:nowrap}
+.ftot{display:flex;justify-content:space-between;align-items:baseline;border-top:2px solid var(--ink);padding-top:8px}
+.ftot span{font-weight:700;font-size:16px}.ftot b{font-size:28px;font-weight:800;line-height:1.1}
+.fpay{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+.btn.pay{background:#0b7a3e;border-color:#0b7a3e;color:#fff;font-size:17px;font-weight:800;min-height:48px;padding:10px 18px;box-shadow:0 0 0 3px rgba(11,122,62,.28)}
+/* MC → Readings: large, high-contrast text for easy data entry (3 sizes) */
+.rdg{--rf:19px}.rdg.z1{--rf:17px}.rdg.z3{--rf:23px}
+.rdg #rt td{font-size:var(--rf);padding-block:10px;color:var(--ink)}
+.rdg #rt th{font-size:calc(var(--rf)*.78);color:var(--ink)}
+.rdg #rt td small,.rdg .mut{font-size:calc(var(--rf)*.82)}
+.rdg #rt td b{font-size:calc(var(--rf)*1.35);font-weight:800}
+.rdg #rt input:not([type=checkbox]){font-size:calc(var(--rf)*1.15);font-weight:700;min-height:calc(var(--rf)*2.7);border:2px solid var(--mut);border-radius:10px;letter-spacing:.02em}
+.rdg #rt input:not([type=checkbox]):focus{border-color:var(--sl);background:var(--pan)}
+.rdg #rt td.n input{min-width:calc(var(--rf)*7)}
+.rdg #rt input[type=checkbox]{width:32px;min-height:32px;accent-color:var(--ok)}
+.rdg #rt .btn.s,.rdg #tick{font-size:calc(var(--rf)*.9);min-height:46px}
+.rdg #rs{font-size:calc(var(--rf)*1.05);min-height:56px;padding:12px 28px}
+.rdg h3{font-size:calc(var(--rf)*1.25)}
+.rdg #rt [data-c=u],.rdg #rt [data-c=b]{font-weight:700}
+.zbtn{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.zbtn button{border:0;background:var(--pan);color:var(--ink);font:700 15px Figtree,sans-serif;min-height:44px;min-width:48px;cursor:pointer}.zbtn button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.rdg #rt td{padding-inline-start:0}.rdg #rt td::before{float:none;display:block;width:auto;margin:0 0 2px;font-size:calc(var(--rf)*.72);font-weight:600}.rdg #rt tr{padding-block:14px;border-bottom:3px solid var(--line)}.rdg #rt td.n input{max-width:none;width:100%}}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.split{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.bars{display:flex;flex-direction:column;gap:5px;margin:8px 0 6px}
+.bars div{display:grid;grid-template-columns:70px minmax(0,1fr) 78px;gap:8px;align-items:center;font-size:13px}
+.bars i{display:block;height:14px;background:var(--red);border-radius:3px;min-width:2px}
+.bars em{font-style:normal;text-align:right;white-space:nowrap}
+.note{background:var(--pan);border-left:4px solid var(--sl);padding:11px 14px;border-radius:8px;font-size:14px;margin:12px 0}
+.demo{background:#fff3c4;color:#4a3800;font-size:14px;padding:8px 0;text-align:center}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:14px;z-index:30;max-width:92vw}
+.toast[hidden]{display:none}
+.subnav{display:flex;gap:6px;overflow-x:auto;margin:0 0 16px;padding-bottom:4px}
+.subnav .sdiv{flex:none;width:2px;background:var(--line);margin:4px 6px}
+.subnav a{flex:none;padding:8px 14px;border-radius:99px;background:var(--pan);color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
+.subnav a[aria-current=true]{background:var(--ink);color:var(--bg)}
+.qr{background:#fff;padding:10px;border-radius:10px;width:max-content;margin-top:10px}
+pre.bill{white-space:pre-wrap;overflow-wrap:anywhere;font:14px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);padding:14px;border-radius:10px}
+.scroll{overflow-x:auto}
+.scroll table td input,.scroll table td select{min-width:110px}
+img.ph{width:46px;height:46px;object-fit:cover;border-radius:6px;display:block}
+.empty{padding:30px;border:2px dashed var(--line);border-radius:14px;text-align:center}
+@media(max-width:760px){.split{grid-template-columns:1fr}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.stack td.n input{text-align:left;max-width:170px}.cyl{display:none}}
+</style>
+</head>
+<body>
+<div class="demo" id="off" hidden style="background:#e3ecf0;color:#16323f"></div>
+<div class="demo" id="demo" hidden>Demo mode – sample data only. MC PIN: 1234. Paste your Apps Script URL into <b>API_URL</b> to go live.</div>
+<header>
+ <div class="wrap">
+  <div class="top">
+   <svg class="cyl" viewBox="0 0 54 72" aria-hidden="true"><rect x="19" y="2" width="16" height="8" rx="2" fill="#fff" opacity=".9"/><rect x="14" y="9" width="26" height="6" rx="2" fill="#fff" opacity=".7"/><rect x="4" y="14" width="46" height="54" rx="18" fill="#fff"/><rect x="4" y="34" width="46" height="5" fill="#b30d28" opacity=".35"/></svg>
+   <div><h1 id="hn">LPG Billing</h1><p id="ha">Loading…</p></div>
+  </div>
+  <nav id="nav">
+   <a href="#home" data-r="home">Bills</a>
+   <a href="#report" data-r="report">LPG account</a>
+   <a href="#help" data-r="help">Help</a>
+   <a href="#mc" data-r="mc">MC</a>
+  </nav>
+ </div>
+</header>
+<main><div class="wrap" id="v"><p class="mut">Loading…</p></div></main>
+<div class="toast" id="toast" hidden></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" defer></script>
+<script>
+/* ======== CONFIG: paste your Apps Script web-app URL here ======== */
+const API_URL = 'https://script.google.com/macros/s/AKfycbzffa0tUIcDdahJqy3YmDHi05OFitqpugDbcfmhuSt-DKPz6gYpAKFt54vGEKaExXUZZQ/exec';
+/* ================================================================ */
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{if(v===''||v==null)return null;const x=parseFloat(String(v).replace(/,/g,''));return isFinite(x)?x:null};
+const r2=x=>Math.round(x*100)/100,r3=x=>Math.round(x*1000)/1000;
+const f2=x=>x==null||isNaN(x)?'—':Number(x).toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fmt=(x,d=2)=>x==null?'—':Number(x).toLocaleString('en-IN',{maximumFractionDigits:d});
+const fmt3=x=>x==null?'—':Number(x).toFixed(3);
+const inr=x=>(x<0?'−':'')+'₹'+Math.abs(Math.round(+x||0)).toLocaleString('en-IN');
+const pad=m=>String(m).padStart(2,'0');
+const mk=d=>d.getFullYear()+'-'+pad(d.getMonth()+1);
+const prevKey=k=>{let[y,m]=k.split('-').map(Number);m--;if(!m){m=12;y--}return y+'-'+pad(m)};
+const nextKey=k=>{let[y,m]=k.split('-').map(Number);m++;if(m>12){m=1;y++}return y+'-'+pad(m)};
+const mName=k=>{if(!/^\d{4}-\d{2}$/.test(k||''))return k||'';const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleString('en-IN',{month:'long',year:'numeric'})};
+const mShort=k=>{const[y,m]=k.split('-');return new Date(+y,+m-1,1).toLocaleString('en-IN',{month:'short',year:'2-digit'})};
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const fDate=s=>{if(!s)return '';const d=new Date(String(s).length<=10?s+'T00:00':s);return isNaN(d)?s:d.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})};
+const lastMonth=()=>{const d=new Date();return mk(new Date(d.getFullYear(),d.getMonth()-1,1))};
+const sum=(a,f)=>a.reduce((s,x)=>s+(f(x)||0),0);
+const nat=(a,b)=>String(a.Flat).localeCompare(String(b.Flat),undefined,{numeric:true});
+const phone=p=>{let d=String(p||'').replace(/\D/g,'');if(d.length===11&&d[0]==='0')d=d.slice(1);if(d.length===10)d='91'+d;return d};
+const toast=(t,ms=2800)=>{const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>e.hidden=true,ms)};
+let D=null,PIN='';try{PIN=localStorage.getItem('lpgPin')||''}catch{}
+
+/* ======== API (live or demo) ======== */
+const DEMO=!API_URL;
+// Offline: the last data loaded is kept on this phone/computer and shown when there is no internet
+let OFFLINE=null;
+const CKEY='lpgCache1';
+async function apiGet(){
+ if(DEMO)return demo.get();
+ try{
+  const r=await fetch(API_URL+'?a=data&t='+Date.now());const j=await r.json();if(!j.ok)throw new Error(j.error);
+  OFFLINE=null;try{localStorage.setItem(CKEY,JSON.stringify({at:new Date().toISOString(),data:j.data}))}catch{}
+  return j.data;
+ }catch(e){
+  let c=null;try{c=JSON.parse(localStorage.getItem(CKEY))}catch{}
+  if(c&&c.data){OFFLINE=c.at;return c.data}
+  throw new Error(navigator.onLine===false?'No internet, and this device has no saved copy yet. Open the app once while online.':e.message);
+ }
+}
+function offlineBar(){const b=$('#off');if(!b)return;b.hidden=!OFFLINE;if(OFFLINE)b.textContent=`Offline – showing data saved on ${new Date(OFFLINE).toLocaleString('en-IN',{day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}. Changes need internet.`}
+addEventListener('online',()=>{if(OFFLINE)reload().catch(()=>{})});
+async function apiPost(a,body={}){
+ if(DEMO)return demo.post(a,{...body,pin:PIN,by:BY});
+ if(navigator.onLine===false)throw new Error('No internet – try again when you are online.');
+ const r=await fetch(API_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,pin:PIN,by:BY,...body})});
+ const j=await r.json();if(!j.ok)throw new Error(j.error||'Failed');return j;
+}
+let PRIV={recovery:[],audit:[]},BY=(()=>{try{return localStorage.getItem('lpgBy')||''}catch{return ''}})();
+async function loadPrivate(){if(!PIN){PRIV={recovery:[]};return}try{const j=await apiPost('getPrivate');PRIV={recovery:j.recovery||[],audit:j.audit||[]};if(typeof RD!=='undefined')RD=null}catch{PRIV={recovery:[]}}}
+async function reload(){C={};D=await apiGet();await loadPrivate();for(const k of['members','readings','purchases','payments','rates','notes','stock','expenses','deposits','safety','bankrec'])D[k]=D[k]||[];D.settings=D.settings||{};offlineBar();render()}
+
+/* ======== Billing engine ======== */
+const S=k=>D.settings[k];
+const mem=id=>D.members.find(m=>String(m.FlatID)===String(id));
+const active=()=>D.members.filter(m=>String(m.Active).toLowerCase()!=='false'&&String(m.Active).toLowerCase()!=='no').sort(nat);
+/* caches – cleared whenever data reloads (C={}) */
+let C={};
+const memo=(k,f)=>k in C?C[k]:(C[k]=f());
+const rIndex=()=>memo('ri',()=>{const m=new Map();for(const r of D.readings)m.set(r.Month+'|'+r.FlatID,r);return m});
+const rd=(M,id)=>rIndex().get(M+'|'+id);
+const pKg=p=>num(p.TotalKg)??r2((num(p.Cylinders)||0)*(num(p.KgPerCyl)||0));
+const pCost=p=>(num(p.Amount)||0)+(num(p.Unloading)||0);   // bill amount + unloading charge paid with it
+const lastM3pc=M=>memo('m3p'+M,()=>{const p=D.purchases.filter(p=>p.Month&&p.Month<=M&&num(p.M3PerCyl)).sort((a,b)=>a.Month<b.Month?1:a.Month>b.Month?-1:(a.Date<b.Date?1:-1))[0];return p?num(p.M3PerCyl):null});
+const rateRow=M=>memo('rr'+M,()=>D.rates.find(r=>r.Month===M));
+const hasRate=r=>r&&(num(r.RatePerM3)!=null||num(r.RatePerKg)!=null);
+const cylKg=()=>num(S('cylKg'))||14.2;
+// kg of gas per m³ on the meter. Association practice: one 14.2 kg cylinder ≈ m3PerCyl m³ (e.g. 5.5) → factor = 14.2 ÷ 5.5
+const baseFactor=()=>num(S('m3PerCyl'))?cylKg()/num(S('m3PerCyl')):(num(S('factor'))??2.3);
+const factorFor=M=>num(rateRow(M)?.Factor)??(lastM3pc(M)?cylKg()/lastM3pc(M):baseFactor());
+const m3pc=M=>r2(cylKg()/factorFor(M));
+// Rate for usage month M: MC override for M (or the latest earlier month that has one / a purchase), else purchase bills (₹ ÷ kg + margin)
+function rateInfo(M){return memo('rate'+M,()=>{
+ const margin=num(S('margin'))||0,f=factorFor(M);
+ const months=[...new Set([...D.purchases.map(p=>p.Month),...D.rates.filter(hasRate).map(r=>r.Month)])].filter(m=>m&&m<=M).sort().reverse();
+ for(const m of months){
+  const o=rateRow(m);
+  if(hasRate(o)){const pm3=num(o.RatePerM3),pkg=num(o.RatePerKg);const perM3=pm3??pkg*f,perKg=pkg??pm3/factorFor(m);
+   return{perM3,perKg,rate:perKg,src:m===M?'Rate fixed for this month':'Rate of '+mName(m),from:m}}
+  const ps=D.purchases.filter(p=>p.Month===m),kg=sum(ps,pKg),amt=sum(ps,pCost);
+  if(kg>0){const perKg=amt/kg+margin;return{perKg,perM3:perKg*f,rate:perKg,cyl:amt/sum(ps,p=>num(p.Cylinders)||0),src:(m===M?'This month’s purchase':mName(m)+' purchase')+(margin?` + ₹${margin}/kg`:''),from:m}}
+ }
+ return{perKg:0,perM3:0,rate:0,src:'No purchase entered yet',from:null};
+})}
+const cylPrice=M=>num(rateRow(M)?.CylinderPrice)??r2(rateInfo(M).perKg*cylKg());
+const isCyl=m=>String(m?.Type||'').toLowerCase().startsWith('cyl');
+function prevReading(id,M){
+ const rows=D.readings.filter(r=>String(r.FlatID)===String(id)&&r.Month<M&&r.Status==='Approved'&&num(r.Curr)!=null).sort((a,b)=>a.Month<b.Month?1:-1);
+ return rows.length?num(rows[0].Curr):(num(mem(id)?.OpeningReading)??0);
+}
+function bill(id,M,over){
+ const m=mem(id),row=over||rd(M,id);if(!row)return null;
+ const ri=rateInfo(M),fixed=num(S('fixed'))||0,o={id,M,row,m,approved:row.Status==='Approved',rate:ri.perKg,perM3:ri.perM3,fixed,cyl:isCyl(m)};
+ if(o.cyl){const c=num(row.Cylinders);if(c==null)return{...o,empty:true};o.count=c;const sp=D.stock.filter(x=>x.Type==='To flat'&&String(x.FlatID)===String(id)&&String(x.Date).slice(0,7)===M&&num(x.Price));o.price=c&&sp.length&&sum(sp,x=>num(x.Cylinders)||0)===c?sum(sp,x=>(num(x.Cylinders)||0)*num(x.Price))/c:cylPrice(M);o.kg=r2(c*cylKg());o.gas=r2(c*o.price)}
+ else{const curr=num(row.Curr);if(curr==null)return{...o,empty:true};o.prev=num(row.Prev)??prevReading(id,M);o.curr=curr;let u=r3(curr-o.prev);o.bad=u<0;o.units=Math.max(0,u);
+  o.unit=S('meterUnit')==='kg'?'kg':'m³';o.factor=o.unit==='kg'?1:factorFor(M);o.kg=r2(o.units*o.factor);o.gas=r2(o.unit==='kg'?o.units*o.perKg:o.units*o.perM3)}
+ const ex=num(row.Extra)||0;if(ex){o.extra=ex;o.gas=r2(o.gas+ex)}
+ o.perM3Eff=!o.cyl&&o.units>0?o.gas/o.units:o.perM3;   // with a recovery charge the bill shows only the flat's overall rate, never its m³ value
+ if(!o.cyl){const tk=D.stock.filter(x=>x.Type==='To flat'&&!x.Charged&&String(x.FlatID)===String(id)&&String(x.Date).slice(0,7)===M);
+  if(tk.length){o.tk=sum(tk,x=>num(x.Cylinders)||0);o.tkAmt=r2(sum(tk,x=>(num(x.Cylinders)||0)*(num(x.Price)||cylPrice(M))));o.tkPrice=o.tk?o.tkAmt/o.tk:0}}
+ o.total=r2(o.gas+fixed+(o.tkAmt||0));return o;
+}
+// Balances are kept from the "ledger start" month (Settings → ledgerStart); older months are shown as history only
+const LS=()=>/^\d{4}-\d{2}$/.test(S('ledgerStart')||'')?S('ledgerStart'):'';
+const inLedger=M=>!LS()||M>=LS();
+const payInLedger=p=>!LS()||String(p.Date).slice(0,10)>=nextKey(LS())+'-01';
+const allBills=id=>memo('ab'+id,()=>[...new Set(D.readings.filter(r=>String(r.FlatID)===String(id)).map(r=>r.Month))].sort().map(M=>bill(id,M)).filter(b=>b&&b.approved&&!b.empty));
+const bills=id=>allBills(id).filter(b=>inLedger(b.M));
+const pays=id=>memo('py'+id,()=>D.payments.filter(p=>String(p.FlatID)===String(id)).sort((a,b)=>a.Date<b.Date?-1:1));
+const lpays=id=>pays(id).filter(payInLedger);
+function ledger(id){return memo('lg'+id,()=>{
+ const open=num(mem(id)?.OpeningBalance)||0,bs=bills(id),ps=lpays(id),paid=r2(sum(ps,p=>num(p.Amount)));
+ let cum=open;const st=bs.map(b=>{cum+=b.total;return{...b,paidOff:paid>=cum-0.5}});
+ const old=allBills(id).filter(b=>!inLedger(b.M)).map(b=>({...b,old:true}));
+ return{open,bills:[...old,...st],pays:pays(id),billed:r2(sum(bs,b=>b.total)),paid,out:r2(open+sum(bs,b=>b.total)-paid)};
+})}
+// Previous balance on bill M = opening + earlier bills − payments received up to the day bill M was issued
+// (issue day = the day it was sent on WhatsApp; if not sent yet, today, or the 5th of the billing month for old months)
+function issueDate(id,M){const s=rd(M,id)?.SentAt;if(s)return String(s).slice(0,10);const t=today(),end=nextKey(nextKey(M))+'-01';return t<end?t:nextKey(M)+'-05'}
+function prevBal(id,M){if(!inLedger(M))return null;const cut=issueDate(id,M);return r2((num(mem(id)?.OpeningBalance)||0)+sum(bills(id).filter(b=>b.M<M),b=>b.total)-sum(lpays(id).filter(p=>String(p.Date).slice(0,10)<=cut),p=>num(p.Amount)))}
+const due=x=>x>0.5,adv=x=>x<-0.5;
+const dueDate=M=>nextKey(M)+'-'+pad(Math.min(28,Math.max(1,num(S('dueDay'))||10)));
+const months=()=>[...new Set(D.readings.map(r=>r.Month))].filter(Boolean).sort();
+const blk=m=>(String(m?.Notes||'').match(/^([A-Z] Block · \d BHK)/)||[])[1]||'';
+const who=m=>m?((/tenant|staff/i.test(m.Occupancy||'')&&m.Occupant)?m.Occupant:(m.Owner||m.Occupant||'')):'';
+const billPhone=m=>String(m?.BillTo||'').toLowerCase().startsWith('occ')&&m.OccupantPhone?m.OccupantPhone:(m?.OwnerPhone||m?.OccupantPhone||'');
+const link=id=>(S('siteUrl')||location.href.split('#')[0])+'#flat/'+encodeURIComponent(id);
+const upiLink=(amt,note)=>S('upi')?`upi://pay?pa=${encodeURIComponent(S('upi'))}&pn=${encodeURIComponent(S('upiName')||S('assoc')||'')}&am=${Math.max(0,Math.round(amt))}&cu=INR&tn=${encodeURIComponent(note)}`:'';
+const DEF_TPL=`*{assoc}*
+LPG bill – {month}
+Invoice: {invno}
+Flat {flat} · {name}
+
+{usage}
+Gas charge: ₹{gas}
+{fixedline}Previous balance: {prevbal}
+*Total payable: {payable}*
+Please pay by {due}.
+{pay}
+*After paying, share the payment screenshot in the LPG WhatsApp group.*
+Pay now / see your bill: {link}
+{contact}`;
+function billText(b){
+ const pb=prevBal(b.id,b.M),m=b.m||{};
+ const mno=!b.cyl&&m.MeterNo?`Meter no.: ${m.MeterNo}\n`:'';
+ const usage=b.cyl?`Cylinders taken: ${fmt(b.count)} × ₹${fmt(b.price)}`:mno+(b.unit==='m³'?`Reading: ${fmt3(b.prev)} → ${fmt3(b.curr)}\nUsed: ${fmt3(b.units)} m³ × ₹${fmt(b.perM3Eff)}/m³`:`Meter: ${fmt3(b.prev)} → ${fmt3(b.curr)} kg = ${fmt3(b.units)} kg × ₹${fmt(b.rate)}/kg`);
+ const pay=r2(b.total+(pb||0));
+ const usage2=usage+(b.tk?`\nCylinders taken: ${fmt(b.tk)} × ₹${fmt(b.tkPrice)} = ₹${fmt(b.tkAmt)}`:'');
+ const map={invno:invNo(m,b.M),assoc:S('assoc'),month:`${mName(inv(b.M))} (${mName(b.M)} usage)`,flat:m.Flat,name:who(m),usage:usage2,rate:fmt(b.perM3),gas:fmt(b.total),fixed:fmt(b.fixed),fixedline:b.fixed?`Service charge: ₹${fmt(b.fixed)}\n`:'',prevbal:pb==null?'—':adv(pb)?'₹'+fmt(-pb)+' advance':'₹'+fmt(Math.max(0,pb)),total:fmt(b.total),payable:pay<=0.5?'₹0'+(pay<-0.5?' (advance ₹'+fmt(-Math.round(pay))+' remains)':''):'₹'+fmt(Math.round(pay)),due:fDate(dueDate(b.M)),pay:S('upi')?'UPI: '+S('upi'):'',link:link(b.id),kg:fmt(b.kg),contact:S('caretaker')?'Questions? WhatsApp the caretaker: '+S('caretaker'):''};
+ return (S('waTemplate')||DEF_TPL).replace(/\{(\w+)\}/g,(a,k)=>k in map?String(map[k]??''):a).replace(/\n{3,}/g,'\n\n').trim();
+}
+const remindText=(m,out)=>`*${S('assoc')}*\nDear ${who(m)||'member'}, a reminder that ₹${fmt(out)} is pending on the LPG account of flat ${m.Flat}.\n${S('upi')?'UPI: '+S('upi')+'\n':''}Pay and see details: ${link(m.FlatID)}\nAfter paying, please share the payment screenshot in the LPG WhatsApp group. Thank you.`;
+const wa=(ph,t)=>'https://wa.me/'+phone(ph)+'?text='+encodeURIComponent(t);
+function status(id,M){const b=bill(id,M);const r=rd(M,id);if(!r)return['wait','No reading'];if(!b||b.empty)return['wait','No reading'];if(!b.approved)return['wait','Awaiting MC check'];const L=ledger(id);const s=L.bills.find(x=>x.M===M);if(s&&s.old)return['','Excel record'];if(s&&s.total===0)return['','No charge'];return s?.paidOff?['ok','Paid']:['due','Due']}
+
+
+// "Rate for this month" box on the Bills page: where the month's rate per m³ came from
+/* ======== Month account: purchase, rate, gas used, stock, cash ======== */
+function rateBasis(M){
+ const ri=rateInfo(M);if(!ri.from)return null;
+ const from=ri.from,ps=D.purchases.filter(p=>p.Month===from).sort((a,b)=>a.Date<b.Date?-1:1),o=rateRow(from),isOv=o&&(num(o.RatePerM3)!=null||num(o.RatePerKg)!=null);
+ let f=null;
+ if(!isOv&&ps.length){const cyl=sum(ps,p=>num(p.Cylinders)||pKg(p)/cylKg()),amt=sum(ps,p=>num(p.Amount)),unl=sum(ps,p=>num(p.Unloading));
+  f={date:ps.map(p=>fDate(p.Date)).join(', '),cyl,amt,unl,pc:(amt+unl)/cyl,src:'Purchase recorded in this app'}}
+ else if(o){const x=/purchase (.+?) · ([\d.]+) cylinders, ₹([\d,.]+)(?: \+ ₹([\d,.]+) unloading)?/.exec(o.Note||'');
+  f={date:x?x[1]:'',cyl:x?+x[2]:null,amt:x?+x[3].replace(/,/g,''):null,unl:x&&x[4]?+x[4].replace(/,/g,''):0,pc:num(cylPrice(from)),src:/^Excel/.test(o.Note||'')?'From the old Excel sheet':(o.Note||'Rate fixed by MC')}}
+ return f&&{...f,ri,from,m3:m3pc(M),per:ri.perM3};
+}
+const per=M=>nextKey(M);const inv=per;const invT=M=>`${mName(inv(M))} invoice`,useT=M=>`${mName(M)} usage`;   // bill month M: money and cylinders move in the next month (as in the Excel reports)
+function stockFor(M){const L=stockLog();if(!L.started)return null;const c=per(M),s=c+'-01',e=c+'-31';
+ const first=L.ev.find(x=>x.Type==='Opening'||x.Type==='Count');if(first.Date>e)return null;
+ const before=L.ev.filter(x=>x.Date<s),inM=L.ev.filter(x=>x.Date>=s&&x.Date<=e);
+ const r={open:before.length?before[before.length-1].after:0,bought:0,bank:0,flat:0,ret:0,diff:0,ev:inM};
+ for(const x of inM){if(x.Type==='Purchase')r.bought+=x.Cylinders;else if(x.Type==='To bank')r.bank+=x.Cylinders;else if(x.Type==='To flat')r.flat+=x.Cylinders;else if(x.Type==='Returned')r.ret+=x.Cylinders;else if(x.Type==='Adjustment')r.diff+=x.Cylinders;else if(x.first)r.open=r2(r.open+x.after-x.before);else if(x.diff)r.diff+=x.diff}
+ r.close=inM.length?inM[inM.length-1].after:r.open;return r}
+const NONCASH=['Adjustment','Settled by MC'];
+const CS=()=>/^\d{4}-\d{2}$/.test(S('cashStart')||'')?S('cashStart'):'';
+const isJ=p=>NONCASH.includes(p.Mode);
+const payAcct=p=>p.Account||(p.Mode==='Cash'||p.Mode==='Excel import'||p.EnteredBy==='Import'?'Cash':'Bank');
+const CONTRA=['Contra: Cash → Bank','Contra: Bank → Cash'];
+const DEP_IN=['Member deposit received','Agency deposit refunded'],DEP_OUT=['Member deposit refunded','Agency deposit paid'];
+function cashFor(M){const cs=CS();if(!cs||M<cs)return null;return memo('cash'+M,()=>{let cash=num(S('openingCash'))||0,bank=num(S('openingBank'))||0,r=null;
+ const inM=(d,c)=>String(d).slice(0,7)===c,byD=(a,b)=>a.d<b.d?-1:1;
+ for(let k=cs;k<=M;k=nextKey(k)){const c=per(k),mv=[];
+  for(const p of D.payments)if(inM(p.Date,c)&&!isJ(p))mv.push({d:p.Date,t:`Flat ${mem(p.FlatID)?.Flat||p.FlatID} · ${p.Mode||''}${p.ReceiptNo?' · '+p.ReceiptNo:''}`,a:payAcct(p),v:num(p.Amount)||0,k:'rec'});
+  for(const p of D.purchases)if(inM(p.Date,c))mv.push({d:p.Date,t:`LPG purchase · ${fmt(num(p.Cylinders))} cylinders${num(p.Unloading)?' + unloading':''}`,a:p.Account||'Cash',v:-((num(p.Amount)||0)+(num(p.Unloading)||0)),k:'lpg'});
+  for(const e of D.expenses)if(inM(e.Date,c)){const v=num(e.Amount)||0;if(e.Head===CONTRA[0]){mv.push({d:e.Date,t:'Cash paid into bank',a:'Cash',v:-v,k:'contra'},{d:e.Date,t:'Cash paid into bank',a:'Bank',v,k:'contra'})}else if(e.Head===CONTRA[1]){mv.push({d:e.Date,t:'Cash withdrawn from bank',a:'Bank',v:-v,k:'contra'},{d:e.Date,t:'Cash withdrawn from bank',a:'Cash',v,k:'contra'})}else mv.push({d:e.Date,t:`${e.Head}${e.Details?' · '+e.Details:''}${e.VoucherNo?' · '+e.VoucherNo:''}`,a:e.Account||'Cash',v:-v,k:'exp',h:e.Head})}
+  for(const x of D.deposits)if(inM(x.Date,c)){const v=num(x.Amount)||0;mv.push({d:x.Date,t:`${x.Type}${x.FlatID?' · flat '+(mem(x.FlatID)?.Flat||x.FlatID):x.Party?' · '+x.Party:''}`,a:x.Account||'Cash',v:DEP_IN.includes(x.Type)?v:-v,k:'dep',h:x.Type})}
+  mv.sort(byD);const sm=(a,f)=>r2(sum(mv.filter(x=>(!a||x.a===a)&&f(x)),x=>Math.abs(x.v)));
+  const iC=sm('Cash',x=>x.v>0),oC=sm('Cash',x=>x.v<0),iB=sm('Bank',x=>x.v>0),oB=sm('Bank',x=>x.v<0);
+  const inc=sm('',x=>x.v>0&&x.k!=='contra'),out=sm('',x=>x.v<0&&x.k!=='contra');
+  r={M:k,open:r2(cash+bank),in:inc,out,close:r2(cash+bank+inc-out),cash:{open:r2(cash),in:iC,out:oC,close:r2(cash+iC-oC)},bank:{open:r2(bank),in:iB,out:oB,close:r2(bank+iB-oB)},mv,
+   rin:D.payments.filter(p=>inM(p.Date,c)&&!isJ(p)),pout:D.purchases.filter(p=>inM(p.Date,c)),gas:sm('',x=>x.k==='rec'),lpg:sm('',x=>x.k==='lpg'),exp:sm('',x=>x.k==='exp')};
+  cash=r.cash.close;bank=r.bank.close}
+ return r})}
+function monthSummary(M){
+ const B=rateBasis(M),ps=D.purchases.filter(p=>p.Month===M).sort((a,b)=>a.Date<b.Date?-1:1),st=stockFor(M),ca=cashFor(M),m3c=m3pc(M);
+ let m3=0,amt=0,n=0;for(const m of active()){const b=bill(m.FlatID,M);if(b&&b.approved&&!b.empty){n++;amt+=b.total;if(!b.cyl)m3+=b.units}}
+ const fig=(l,v,c='')=>`<div class="fig ${c}"><span>${l}</span><b>${v}</b></div>`,rs=v=>'₹'+f2(v);
+ const tc=sum(ps,p=>num(p.Cylinders)),ta=sum(ps,p=>num(p.Amount)),tu=sum(ps,p=>num(p.Unloading)),pc=p=>num(p.Cylinders)?num(p.Amount)/num(p.Cylinders):0;
+ const pur=ps.length?`<div class="scroll"><table class="acct"><thead><tr><th>Purchase date</th><th class="n">Cylinders</th><th class="n">Bill amount</th><th class="n">Price / cylinder</th><th class="n">Unloading</th><th class="n">Total cost</th></tr></thead><tbody>${ps.map(p=>`<tr><td>${esc(fDate(p.Date))}${p.Note?`<br><small class="mut">${esc(p.Note)}</small>`:''}</td><td class="n">${fmt(num(p.Cylinders))}</td><td class="n">${rs(num(p.Amount))}</td><td class="n">${rs(pc(p))}</td><td class="n">${rs(num(p.Unloading)||0)}</td><td class="n"><b>${rs((num(p.Amount)||0)+(num(p.Unloading)||0))}</b></td></tr>`).join('')}</tbody>${ps.length>1?`<tfoot><tr><th>Total · ${ps.length} purchases</th><th class="n">${fmt(tc)}</th><th class="n">${rs(ta)}</th><th class="n">${rs(tc?ta/tc:0)}</th><th class="n">${rs(tu)}</th><th class="n">${rs(ta+tu)}</th></tr></tfoot>`:''}</table></div>`
+  :`<p class="mut" style="margin:0 0 8px">No LPG bought for this month.${B&&B.date?` The rate uses the purchase of <b>${esc(B.date)}</b>${B.cyl?` (${fmt(B.cyl)} cylinders, ${rs(B.amt)}${B.unl?` + ${rs(B.unl)} unloading`:''})`:''}.`:''}</p>`;
+ return `<section class="acc"><div class="acc-h"><h3>Month account · ${esc(invT(M))} <span style="font-weight:600;color:var(--mut);font-size:16px">(${esc(useT(M))})</span></h3>${B?`<span class="mut">${esc(B.src)}</span>`:''}</div>
+ <h4>1 · LPG purchase in ${esc(mName(M))} (sets this invoice’s rate)</h4>${pur}
+ ${ps.length?`<div class="figs">${fig('Cylinders bought',fmt(tc))}${fig('Purchase amount',rs(ta))}${fig('Unloading paid',rs(tu))}${fig('Total purchase cost',rs(ta+tu),'k')}</div>`:''}
+ <h4>2 · Rate</h4><div class="figs">${B?fig('Price of one cylinder (with unloading)',rs(B.pc),'k'):''}${fig('Weight of one cylinder',fmt(cylKg())+' kg')}${fig('m³ in one cylinder',fmt(m3c)+' m³')}${B?fig('Rate for 1 m³',rs(B.per),'hi'):''}</div>
+ ${B&&ps.length&&/Excel/.test(B.src)&&tc&&Math.abs(B.pc-(ta+tu)/tc)>0.5?`<div class="note" style="border-left-color:var(--warn)">The Excel invoice used <b>₹${f2(B.pc)}</b> per cylinder; the purchase in ${esc(mName(M))} cost <b>₹${f2((ta+tu)/tc)}</b> per cylinder. Bills keep the Excel rate (already invoiced and settled).</div>`:''}${B?`<p class="calc">${B.amt!=null&&B.cyl?`(${rs(B.amt)} bill + ${rs(B.unl||0)} unloading) ÷ ${fmt(B.cyl)} cylinders = `:''}${rs(B.pc)} per cylinder ÷ ${fmt(m3c)} m³ = <b>${rs(B.per)} per m³</b></p>`:''}
+ <h4>3 · Gas used by flats in ${esc(mName(M))} (readings of 1–4 ${esc(mShort(inv(M)))})</h4><div class="figs">${fig('Flats billed',n+' / '+active().length)}${fig('Total gas used',fmt3(m3)+' m³')}${fig('Same in cylinders',fmt(m3c?m3/m3c:0,1))}${fig('Total amount billed',rs(amt),'k')}</div>
+ <h4>4 · Cylinder stock · ${esc(mName(per(M)))}</h4>${st?`<div class="figs">${fig('Opening stock',fmt(st.open))}${fig('Bought','+'+fmt(st.bought))}${fig('Connected to LPG bank','−'+fmt(st.bank))}${fig('Taken by flats','−'+fmt(st.flat))}${st.ret||st.diff?fig('Returned / count difference',[st.ret?'+'+fmt(st.ret):'',st.diff?(st.diff>0?'+':'−')+fmt(Math.abs(st.diff)):''].filter(Boolean).join(' ')):''}${fig('Closing stock',fmt(st.close),'k')}</div>`:`<p class="mut" style="margin:0">Stock is kept from the month the MC entered the opening stock.</p>`}
+ <h4>5 · Cash · ${esc(mName(per(M)))} (this invoice collected, next LPG paid)</h4>${ca?`<div class="figs">${fig('Opening cash',rs(ca.open))}${fig('Received','+'+rs(ca.in))}${fig('Paid out (LPG'+(ca.exp?' + expenses':'')+')','−'+rs(ca.out))}${fig('Closing cash',rs(ca.close),'k')}</div><p class="calc mut">In hand: ${rs(ca.cash.open)} → <b>${rs(ca.cash.close)}</b> · Bank: ${rs(ca.bank.open)} → <b>${rs(ca.bank.close)}</b></p>${ca.lpg===0&&ca.in>0?`<div class="note" style="border-left-color:var(--warn)">No LPG purchase bill is recorded with a date in ${esc(mName(per(M)))}. If LPG was bought, add the bill in MC → Purchases – otherwise the closing cash is too high.</div>`:''}`:`<p class="mut" style="margin:0">${CS()?`Cash is kept from ${esc(mName(CS()))}.`:'Cash is kept from the month the MC enters the opening cash.'}</p>`}
+ ${(()=>{const L=stockLog();if(!L.started)return '';const tb=sum(L.ev.filter(e=>e.Type==='To bank'&&e.Date.slice(0,7)===M),e=>e.Cylinders);const sup=tb*m3c;if(!tb||!m3)return '';const d=sup-m3,pc=d/sup*100;
+  return `<h4>6 · Gas check · cylinders connected in ${esc(mName(M))} vs meters</h4><div class="figs">${fig('Connected to LPG bank',fmt(tb)+' cyl. = '+fmt3(sup)+' m³')}${fig('Billed on meters',fmt3(m3)+' m³')}${fig('Difference',(d>=0?'':'−')+fmt3(Math.abs(d))+' m³ ('+fmt(pc,1)+'%)',Math.abs(pc)>15?'hi':'')}</div><p class="calc mut">Cylinders connected late in a month are used up the next month, so single months swing; over 3–6 months the difference should stay small. A large gap month after month can mean a leak, a stuck meter or missing readings.</p>`})()}
+ </section>`;
+}
+const invNo=(m,M)=>`LPG-${inv(M).replace('-','')}-${String(m?.Flat||'').replace(/\s+/g,'')}`;
+const roleOf=m=>/staff/i.test(m.Occupancy||'')?'Staff':(/tenant/i.test(m.Occupancy||'')&&m.Occupant)?'Tenant':'Owner';
+function flatCard(m,M,isCur){
+ const id=m.FlatID,b=bill(id,M),r=rd(M,id),ok=!!(b&&b.approved&&!b.empty),has=!!(b&&!b.empty),L=ledger(id),out=L.out;
+ const none=isCyl(m)&&!has;   // a cylinder user who took nothing this month
+ const pb=ok||none?prevBal(id,M):null,pay=ok?r2(b.total+(pb||0)):none&&pb!=null?r2(pb):null;
+ const st=none?'No cylinder taken':!r||!has?'No reading yet':!b.approved?'Reading being checked':b.cyl?(b.count?`${fmt(b.count)} cylinder${b.count>1?'s':''} taken`:'No cylinder taken'):b.units>0?'LPG used':'No LPG used';
+ let ps;if(isCur){ps=!due(out)?['ok',adv(out)?'Paid · '+inr(-out)+' advance':'Paid']:ok&&pay>0.5&&out<pay-0.5?['wait','Part paid']:['due','Not paid']}
+ else{const s=L.bills.find(x=>x.M===M);ps=none?(pay>0.5?(due(out)?['due','Not paid']:['ok','Paid']):['','No charge']):!ok?['','—']:s?.old?['','Old Excel record']:b.total===0?['','No charge']:s?.paidOff?['ok','Paid']:['due','Not paid']}
+ const row=(l,v)=>`<dt>${l}</dt><dd>${v}</dd>`,role=roleOf(m),up=isCur&&due(out)?upiLink(out,`LPG ${m.Flat}`):'';
+ return `<article class="fc${isCur&&due(out)?' isdue':''}" data-id="${esc(id)}" data-due="${isCur?(due(out)?1:''):(ps[0]==='due'?1:'')}" data-s="${esc((m.Flat+' '+who(m)+' '+(m.Owner||'')).toLowerCase())}">
+ <div class="fch"><div class="fno">${esc(m.Flat)}</div><div><div class="fnm">${esc(who(m)||'—')}</div><span class="role">${role}</span>${role==='Tenant'&&m.Owner?` <small class="mut">Owner: ${esc(m.Owner)}</small>`:''}</div></div>
+ <dl class="fd">${ok?row('Invoice no.',`<small>${esc(invNo(m,M))}</small>`):''}${row('Status',esc(st))}${none?row('Cylinders','0'):has&&b.cyl?row('Cylinders',fmt(b.count)+' × ₹'+f2(b.price)):row('Previous reading',has?fmt3(b.prev)+' m³':'—')+row('Current reading',has?fmt3(b.curr)+' m³':'—')+row('Used',has?fmt3(b.units)+' m³':'—')+row('Rate',ok?'₹'+f2(b.perM3Eff??b.perM3)+' / m³':'—')}${row('Gas charge',ok?'₹'+f2(b.gas):none?'₹0.00':'—')}${ok&&b.tk?row('Cylinders taken',fmt(b.tk)+' × ₹'+f2(b.tkPrice)+' = ₹'+f2(b.tkAmt)):''}${row('Previous dues',pb==null?'—':adv(pb)?'₹'+f2(-pb)+' advance':'₹'+f2(Math.max(0,pb)))}</dl>
+ <div class="ftot"><span>Total</span><b>${pay==null?'—':pay<=0.5?'₹0':inr(pay)}</b></div>
+ <div class="fpay"><span>Payment: <span class="pill ${ps[0]}">${esc(ps[1])}</span></span>${up?`<a class="btn pay" href="${esc(up)}">Pay now ${inr(out)}</a>`:''}</div>
+ <a class="mut" href="#flat/${esc(encodeURIComponent(id))}">${isCur&&due(out)?'QR code, history & details →':'History & details →'}</a></article>`;
+}
+function rateBox(M){
+ const ri=rateInfo(M);if(!ri.from)return '';
+ const from=ri.from,ps=D.purchases.filter(p=>p.Month===from).sort((a,b)=>a.Date<b.Date?-1:1),o=rateRow(from),isOv=o&&(num(o.RatePerM3)!=null||num(o.RatePerKg)!=null);
+ const m3=m3pc(M),kgU=S('meterUnit')==='kg',per=kgU?`₹${fmt(ri.perKg)}/kg`:`₹${fmt(ri.perM3)}/m³`;
+ let f=null,src='';
+ if(!isOv&&ps.length){const cyl=sum(ps,p=>num(p.Cylinders)||pKg(p)/cylKg()),amt=sum(ps,p=>num(p.Amount)),unl=sum(ps,p=>num(p.Unloading));
+  f={date:ps.map(p=>fDate(p.Date)).join(', '),cyl,kpc:ps[0].KgPerCyl||cylKg(),amt,unl,pc:(amt+unl)/cyl,sup:ps.map(p=>[p.Supplier,p.BillNo].filter(Boolean).join(' ')).filter(Boolean).join(', ')};src='Purchase entered in this app';}
+ else if(o){const x=/purchase (.+?) · ([\d.]+) cylinders, ₹([\d,.]+)(?: \+ ₹([\d,.]+) unloading)?/.exec(o.Note||'');const pc=num(cylPrice(from));
+  f={date:x?x[1]:'',cyl:x?+x[2]:null,kpc:cylKg(),amt:x?+x[3].replace(/,/g,''):null,unl:x&&x[4]?+x[4].replace(/,/g,''):0,pc,sup:''};src=/^Excel/.test(o.Note||'')?'From the Excel sheet':esc(o.Note||'Fixed by MC');}
+ if(!f)return '';
+ const c=(l,v)=>`<div><span>${l}</span><b>${v}</b></div>`;
+ return `<div class="card rbox" style="margin:0 0 14px"><div class="mut">Rate for <b>${esc(mName(M))}</b>${from!==M?` · from the ${esc(mName(from))} purchase`:''}</div><div class="rbig">${per}</div>
+ <div class="rgrid">${f.date?c('Purchase date',esc(f.date)):''}${f.cyl!=null?c('Cylinders bought',`${fmt(f.cyl)} × ${esc(f.kpc)} kg`):''}${f.amt!=null?c('Bill amount','₹'+fmt(f.amt)):''}${f.amt!=null?c('Unloading',f.unl?'₹'+fmt(f.unl):'₹0'):''}${c('Cost per cylinder','₹'+fmt(f.pc))}${kgU?'':c('m³ per cylinder',fmt(m3)+' m³')}</div>
+ <p style="margin:0">${f.amt!=null?`(₹${fmt(f.amt)} + ₹${fmt(f.unl||0)} unloading) ÷ ${fmt(f.cyl)} cylinders = `:''}<b>₹${fmt(f.pc)} per cylinder</b>${kgU?'':` ÷ ${fmt(m3)} m³ = <b>${per}</b>`}${num(S('margin'))?` (incl. ₹${esc(S('margin'))}/kg margin)`:''}</p>
+ <p class="mut" style="margin:6px 0 0">${src}${f.sup?' · '+esc(f.sup):''}</p></div>`;
+}
+
+
+/* ======== Complaints & notes ======== */
+const notesOf=id=>D.notes.filter(n=>String(n.FlatID)===String(id)).sort((a,b)=>a.Date<b.Date?1:a.Date>b.Date?-1:(a.ID<b.ID?1:-1));
+const noteRow=(n,mc)=>`<tr data-nid="${esc(n.ID)}"><td>${esc(fDate(n.Date))}</td><td><span class="pill ${n.Type==='Complaint'?(n.Status==='Open'?'due':'ok'):''}">${esc(n.Type||'Note')}${n.Type==='Complaint'?' · '+esc(n.Status||'Open'):''}</span></td><td>${esc(n.Text)}${n.By?`<br><small class="mut">by ${esc(n.By)}</small>`:''}${n.Reply?`<br><small><b>MC:</b> ${esc(n.Reply)}${n.ClosedOn?' · '+esc(fDate(n.ClosedOn)):''}</small>`:''}</td>${mc?`<td><div class="row" style="flex-wrap:nowrap">${n.Type==='Complaint'&&n.Status!=='Closed'?`<input data-reply placeholder="reply / action taken" style="min-width:140px"><button class="btn s" data-close>Resolve</button>`:''}<button class="btn s" data-ndel>Delete</button></div></td>`:''}</tr>`;
+function notesBlock(m){
+ const ns=notesOf(m.FlatID),mc=!!PIN;
+ return `<h3 id="complaints">Complaints &amp; notes</h3>${ns.length?`<table class="stack" id="nt"><thead><tr><th>Date</th><th>Type</th><th>Details</th>${mc?'<th></th>':''}</tr></thead><tbody>${ns.map(n=>noteRow(n,mc)).join('')}</tbody></table>`:'<p class="mut">No complaints or notes.</p>'}
+ <form id="cf" class="card" style="margin-top:12px;display:grid;gap:10px;max-width:620px"><b>${mc?'Add a complaint or MC note':'Report a problem'}</b>
+ ${mc?`<label class="f">Type<select name="type"><option>Complaint</option><option>Note</option><option>Payment follow-up</option><option>Meter</option></select></label>`:''}
+ <label class="f">Details<textarea name="text" required style="min-height:90px;font:16px Figtree,sans-serif" placeholder="e.g. meter not working, bill amount looks wrong, gas smell…"></textarea></label>
+ <label class="f">Your name<input name="by" value="${mc?'MC':''}"></label><div class="row"><button class="btn p">Save</button><span class="mut" id="cfm"></span></div></form>`;
+}
+function bindNotes(m){
+ const f=$('#cf');if(!f)return;
+ f.onsubmit=async e=>{e.preventDefault();const text=f.text.value.trim();if(!text)return;$('#cfm').textContent='Saving…';
+  try{if(PIN)await apiPost('addNote',{row:{Date:today(),FlatID:m.FlatID,Type:f.type.value,Text:text,Status:f.type.value==='Complaint'?'Open':'Note',By:f.by.value.trim()||'MC'}});
+   else await apiPost('addComplaint',{row:{FlatID:m.FlatID,Text:text,By:f.by.value.trim()}});
+   toast('Saved');await reload()}catch(err){$('#cfm').textContent=err.message}};
+ const t=$('#nt');if(t)t.onclick=noteClick;
+}
+async function noteClick(e){
+ const tr=e.target.closest('tr[data-nid]');if(!tr)return;const id=tr.dataset.nid;
+ if(e.target.closest('[data-close]')){const r=tr.querySelector('[data-reply]')?.value.trim()||'';try{await apiPost('updateNote',{id,row:{Status:'Closed',Reply:r,ClosedOn:today()}});toast('Marked resolved');await reload()}catch(err){toast(err.message)}}
+ const d=e.target.closest('[data-ndel]');if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Tap again';return}try{await apiPost('deleteNote',{id});await reload()}catch(err){toast(err.message)}}
+}
+function mComplaints(){
+ const open=D.notes.filter(n=>n.Type==='Complaint'&&n.Status!=='Closed').sort((a,b)=>a.Date<b.Date?-1:1);
+ const rest=D.notes.filter(n=>!(n.Type==='Complaint'&&n.Status!=='Closed')).sort((a,b)=>a.Date<b.Date?1:-1);
+ const tbl=(ns,id)=>`<table class="stack" id="${id}"><thead><tr><th>Date</th><th>Flat</th><th>Type</th><th>Details</th><th></th></tr></thead><tbody>${ns.map(n=>noteRow(n,true).replace('<td><span',`<td><a href="#flat/${esc(encodeURIComponent(n.FlatID))}"><b>${esc(mem(n.FlatID)?.Flat||n.FlatID)}</b></a></td><td><span`)).join('')}</tbody></table>`;
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Open complaints (${open.length})</h3>${open.length?tbl(open,'co'):'<p class="mut">No open complaints.</p>'}
+ <h3>Resolved complaints and notes (${rest.length})</h3>${rest.length?tbl(rest.slice(0,100),'cr'):'<p class="mut">None yet.</p>'}
+ <p class="mut">Residents report a problem from their flat’s page. Add an MC note from any flat’s page.</p>`;
+ for(const t of $$('#co,#cr'))t.onclick=noteClick;
+}
+
+
+/* ======== Help / FAQ for residents ======== */
+function vHelp(){
+ const cm0=months().slice(-1)[0]||lastMonth(),ri=rateInfo(cm0),B=rateBasis(cm0),ct=S('caretaker')||'',em=S('email')||'',dd=num(S('dueDay'))||10,m3=m3pc(cm0);
+ const gl=/^https:\/\//.test(S('groupLink')||'')?`<a class="btn wa" href="${esc(S('groupLink'))}" target="_blank" rel="noopener">Open LPG WhatsApp group</a>`:'';
+ const ctl=gl+(ct?`<a class="btn wa" href="${esc('https://wa.me/'+phone(ct))}" target="_blank" rel="noopener">WhatsApp caretaker · ${esc(ct)}</a>`:'');
+ const qa=[
+ ['How is my bill worked out?',`Your meter shows gas in m³. Each month: <b>this month’s reading − last month’s reading = m³ used</b>. Bill = m³ used × the rate per m³. The rate comes from what the association paid for gas. <b>Cost of one cylinder = (cylinder bill + unloading charge paid with it) ÷ number of cylinders.</b> One 14.2 kg cylinder gives about ${fmt(m3)} m³ on the meters, so <b>rate per m³ = cost of one cylinder ÷ ${fmt(m3)}</b>. ${B?`For <b>${esc(mName(cm0))}</b>: ${B.amt!=null&&B.cyl?`(₹${f2(B.amt)} bill + ₹${f2(B.unl||0)} unloading) ÷ ${fmt(B.cyl)} cylinders = `:''}₹${f2(B.pc)} per cylinder ÷ ${fmt(m3)} m³ = <b>₹${f2(B.per)} per m³</b>.`:''} Choose any month on the Bills page to see that month’s purchase and rate.`],
+ ['How do I read my meter?',`Black digits are whole m³, red digits are the decimals. Example: black <b>00157</b> and red <b>229</b> = <b>157.229 m³</b>. Ignore the last small rolling wheel if it is between numbers.`],
+ ['When and how do I send my reading?',`<b>Every month between the 1st and the 4th – this is compulsory.</b> Send a clear photo of your meter, with your flat number, to the caretaker on WhatsApp${ct?` (<b>${esc(ct)}</b>)`:''}. The MC checks it against the photo before the bill is made.`],
+ ['What if I forget to send it?',`<b>Late readings hold up everyone.</b> Bills cannot go out until the readings are in, so money comes in late, the next LPG purchase is delayed and <b>all flats can run short of gas</b>. If your reading is late the caretaker or MC will read the meter; if that is not possible, no bill is made for that month and the next reading covers both months.`],
+ ['When and how do I pay?',`Bills go out on WhatsApp in the first week; please pay by the ${dd}th. As soon as the MC sends the bill, the <b>Pay now</b> button on your flat’s card (Bills page, and at the top of this page) shows the exact amount – press it to pay with any UPI app, or open your flat to scan the QR. ${S('upi')?`UPI ID: <b>${esc(S('upi'))}</b>.`:''} Cash can be given to the caretaker or treasurer. <b>After paying, share the payment screenshot in the LPG WhatsApp group</b> – that is how the MC knows you have paid.`],
+ ['I paid, but it still shows due',`Payments show after the MC records them, usually within a few days. Make sure you shared the payment screenshot in the LPG WhatsApp group – the MC matches payments from there. If it still shows due after a week, use <b>Report a problem</b> on your flat’s page.`],
+ ['What are “Previous balance” and “advance”?',`Previous balance is money still unpaid from earlier bills; it is added to this bill. If you paid more than the bill, the extra is kept as an <b>advance</b> and taken off your next bills.`],
+ ['Why does the rate change?',`Oil companies change LPG prices every month, and the association buys cylinders at that price. Each month’s rate follows the latest purchase. There is no profit added${num(S('margin'))?` except a margin of ₹${esc(S('margin'))}/kg agreed by the MC`:''}.`],
+ ['What are the invoice and receipt numbers?',`Every bill has an invoice number such as <b>LPG-202612-1201</b> (December 2026 invoice, flat 1201) and every payment the MC records gets a receipt number such as <b>R2627-0001</b> (financial year 2026-27, April–March). Quote them if you have a question about a bill or a payment.`],
+ ['Where can I see the cylinder stock?',`Open <b>LPG account</b>: full cylinders in the store now, opening and closing stock for every month, and a log of each cylinder – bought, connected to the bank, or taken by a flat or person, with the date. The MC counts the stock at every delivery.`],
+ ['My bill looks high',`Compare with your own earlier months on your flat’s page, and with the average for your flat type shown there. A sudden jump can mean a leak or a wrong reading – report it and the MC will check the meter.`],
+ ['I was away / the flat was empty',`If the reading did not change, the bill is ₹0. Nothing is charged for months you did not use gas.`],
+ ['My flat is rented – who gets the bill?',`The MC sends the bill to whoever is set as “Bill to” for the flat (owner or tenant), and can send the owner a copy. Tell the caretaker if the tenant or phone number changes.`],
+ ['Gas smell or meter problem?',`<b>Close your gas valve, open the windows, do not switch on lights or fans, and call the caretaker at once.</b> Then report it on your flat’s page so it is recorded.`],
+ ['Where can I see my old bills?',`Open your flat on the Bills page: every month since ${esc(mShort(months()[0]||'2019-10'))}, with readings, rate and payments.`],
+ ['Can I use the app without internet?',`Yes, for viewing. Open it once while online and add it to your home screen (Chrome: ⋮ → Install app; iPhone Safari: Share → Add to Home Screen). Paying needs internet.`],
+ ];
+ $('#v').innerHTML=`<h2>Help &amp; common questions</h2><p class="mut">Simple answers to what members ask most. Still unsure? Contact the caretaker.</p>
+ <div class="card" style="margin:14px 0;max-width:820px"><b style="font-size:18px">Pay your LPG bill</b><div class="row" style="margin-top:8px"><select id="hpf" style="max-width:340px;flex:1"><option value="">Choose your flat</option>${active().map(m=>`<option value="${esc(m.FlatID)}">${esc(m.Flat)} – ${esc(who(m))}</option>`).join('')}</select></div><div id="hpo" style="margin-top:10px"></div></div>
+ <div class="row" style="margin:14px 0">${ctl}${em?`<span class="mut">Email: <b>${esc(em)}</b></span>`:''}</div>
+ <div style="display:grid;gap:8px;max-width:820px">${qa.map(([q,a],i)=>`<details class="card" style="padding:14px 16px"${i===0?' open':''}><summary style="cursor:pointer;font-weight:600">${q}</summary><p style="margin:10px 0 0">${a}</p></details>`).join('')}</div>`;
+ const hp=$('#hpf');hp.onchange=()=>{const m=mem(hp.value);if(!m){$('#hpo').innerHTML='';return}const o=ledger(m.FlatID).out,up=upiLink(o,`LPG ${m.Flat}`);
+  $('#hpo').innerHTML=due(o)?`<div class="row" style="align-items:center"><span style="font-size:22px;font-weight:800;color:var(--red)">${inr(o)} to pay</span>${up?`<a class="btn pay" href="${esc(up)}">Pay now ${inr(o)}</a>`:''}<a class="btn s" href="#flat/${esc(encodeURIComponent(m.FlatID))}">QR code &amp; details</a></div><p class="mut" style="margin:6px 0 0">After paying, share the payment screenshot in the LPG WhatsApp group.</p>`:`<b style="color:var(--ok);font-size:18px">Nothing to pay${adv(o)?' · '+inr(-o)+' advance':''}</b>`};
+}
+
+
+/* ======== Collections: who paid / not paid, last month and this month ======== */
+let cm=null;
+function mCollect(){
+ const ms=months().filter(M=>active().some(m=>{const b=bill(m.FlatID,M);return b&&b.approved&&!b.empty}));
+ if(!cm||!ms.includes(cm))cm=ms[ms.length-1]||lastMonth();const pm=prevKey(cm);
+ const cell=(id,M)=>{const b=bill(id,M);if(!b||!b.approved||b.empty)return'<span class="mut">—</span>';const L=ledger(id),s=L.bills.find(x=>x.M===M);
+  const pill=s?.old?'':s&&s.total===0?'<span class="pill">No charge</span>':s?.paidOff?'<span class="pill ok">Paid</span>':'<span class="pill due">Due</span>';return`₹${fmt(b.total)} ${pill}`};
+ const rows=active().map(m=>{const out=ledger(m.FlatID).out;return{m,out}});
+ const unpaid=rows.filter(r=>due(r.out));
+ const recent=id=>D.payments.filter(p=>String(p.FlatID)===String(id)&&p.Date===today()&&/^Collections/.test(p.EnteredBy||''));
+ $('#mv').innerHTML=`<div class="row sp"><div><h3 style="margin:0">Collections · ${esc(mName(cm))}</h3><p class="mut" style="margin:0">${unpaid.length?`${unpaid.length} flat${unpaid.length>1?'s':''} to pay · ${inr(sum(unpaid,r=>r.out))} in all.`:'Everyone has paid.'} Tap <b>Paid · UPI</b> or <b>Paid · Cash</b> when money comes in – it records the full amount due, dated today.</p></div>
+ <div class="row"><select id="cmo" style="width:auto">${ms.slice().reverse().map(M=>`<option value="${esc(M)}"${M===cm?' selected':''}>${esc(mName(M))}</option>`).join('')}</select><select id="cfl" style="width:auto"><option value="">All flats</option><option value="1">Only to pay</option></select></div></div>
+ <table class="stack" id="ct" style="margin-top:10px"><thead><tr><th>Flat</th><th>Name</th><th class="n">${esc(mShort(pm))} bill</th><th class="n">${esc(mShort(cm))} bill</th><th class="n">To pay now</th><th></th></tr></thead><tbody>
+ ${rows.map(({m,out})=>{const rc=recent(m.FlatID);return`<tr data-id="${esc(m.FlatID)}" data-due="${due(out)?1:''}"><td><b>${esc(m.Flat)}</b></td><td>${esc(who(m))}<br><small class="mut">${esc(m.Occupancy||'')}</small>${recActive(m.FlatID,cm)?`<br><small style="color:var(--red)">recovery · m³ ${fmt(num(recOf(m.FlatID).M3PerCyl))}</small>`:''}</td><td class="n">${cell(m.FlatID,pm)}</td><td class="n">${cell(m.FlatID,cm)}</td>
+ <td class="n">${due(out)?`<b style="color:var(--red)">${inr(out)}</b>`:adv(out)?`<span style="color:var(--ok)">${inr(-out)} advance</span>`:'₹0'}${(()=>{const cut=issueDate(m.FlatID,cm),pd=sum(D.payments.filter(p=>String(p.FlatID)===String(m.FlatID)&&p.Mode!=='Adjustment'&&p.Mode!=='Settled by MC'&&String(p.Date).slice(0,10)>=cut),p=>num(p.Amount));return pd>0&&due(out)?`<br><span class="pill wait">Part paid ${inr(pd)}</span>`:''})()}</td>
+ <td><div class="row" style="flex-wrap:nowrap;justify-content:flex-end">${due(out)?`<button class="btn s wa" data-paid="UPI">Paid · UPI</button><button class="btn s" data-paid="Cash">Paid · Cash</button>`:''}<button class="btn s" data-other>Part / other amount</button>${rc.length?`<button class="btn s" data-undo="${esc(rc[rc.length-1].ID)}" title="Remove the payment recorded here today">Undo</button>`:''}</div></td></tr>`}).join('')}</tbody></table>
+ <p class="mut">“Part / other amount” opens the Payments form: type the amount actually received. What is still unpaid stays as “To pay now” and is added to the next bill as previous balance. Use it also for an advance or a payment on another date. Every payment also shows on the flat’s page.</p>
+ <h3>Unpaid by age (receivables ageing)</h3>${ageingTable()}`;
+ $('#cmo').onchange=e=>{cm=e.target.value;mCollect()};
+ const fl=()=>{for(const tr of $$('#ct tbody tr'))tr.hidden=$('#cfl').value==='1'&&!tr.dataset.due};$('#cfl').onchange=fl;
+ $('#ct').onclick=async e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const id=tr.dataset.id,b=e.target.closest('button');if(!b)return;
+  if(b.dataset.paid){const amt=Math.round(ledger(id).out*100)/100;if(!(amt>0))return;b.disabled=true;
+   try{await apiPost('addPayment',{row:{Date:today(),FlatID:id,Amount:amt,Mode:b.dataset.paid,Ref:'',Note:`Paid in full (${mName(cm)} bill)`,EnteredBy:'Collections'}});toast(`Flat ${mem(id).Flat}: ₹${fmt(amt)} recorded (${b.dataset.paid})`);await reload()}catch(err){toast(err.message);b.disabled=false}}
+  else if(b.hasAttribute('data-other')){payPre=id;location.hash='mc/payments'}
+  else if(b.dataset.undo){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}try{await apiPost('deletePayment',{id:b.dataset.undo});toast('Payment removed');await reload()}catch(err){toast(err.message)}}};
+}
+
+
+/* ======== Dues recovery (MC only): one flat billed with its own m³-per-cylinder value until an amount is recovered ======== */
+const recOf=id=>PRIV.recovery.find(r=>String(r.FlatID)===String(id));
+const recActive=(id,M)=>{const r=recOf(id);return !!(r&&r.Status==='Active'&&num(r.M3PerCyl)&&num(r.Target)&&(!r.StartMonth||M>=r.StartMonth))};
+const recovered=(id,from,except)=>sum(D.readings.filter(x=>String(x.FlatID)===String(id)&&(!from||x.Month>=from)&&x.Month!==except),x=>num(x.Extra));
+function extraFor(id,M,row){
+ const r=recOf(id),m=mem(id);if(!recActive(id,M)||isCyl(m))return 0;
+ const b=bill(id,M,{...row,Extra:''});if(!b||b.empty||!(b.units>0))return 0;
+ const full=b.units*(b.perM3*m3pc(M)/num(r.M3PerCyl)-b.perM3);              // what the flat would pay extra at its own m³ value
+ const left=num(r.Target)-recovered(id,r.StartMonth,M);
+ return Math.max(0,r2(Math.min(full,left)));                                // never more than what is left to recover
+}
+function m3Cell(id,M,row){
+ const r=recOf(id),ex=num(row?.Extra)||0,def=fmt(m3pc(M));
+ if(recActive(id,M)){const left=num(r.Target)-recovered(id,r.StartMonth,M);return `<b style="color:var(--red)">${fmt(num(r.M3PerCyl))}</b> <small class="mut">(default ${def})</small><br><small style="color:var(--red)">recovering · ₹${fmt(Math.max(0,left))} left</small>`}
+ if(ex)return `<span class="mut">${def}</span><br><small style="color:var(--red)">+₹${fmt(ex)} recovered</small>`;
+ return `<span class="mut">${def}</span>`;
+}
+function recBanner(){
+ const done=PRIV.recovery.filter(r=>r.Status==='Done');
+ return done.map(r=>`<div class="note" style="border-left-color:var(--ok)"><b>Recovery complete – flat ${esc(mem(r.FlatID)?.Flat||r.FlatID)}</b>: ₹${fmt(num(r.Target))} recovered${r.DoneMonth?' by '+esc(mName(r.DoneMonth)):''}. From the next bill it uses the default ${fmt(m3pc(lastMonth()))} m³ again. <button class="btn s" data-recseen="${esc(r.FlatID)}">OK</button></div>`).join('');
+}
+async function saveRec(list){await apiPost('saveRecovery',{list});await loadPrivate()}
+async function checkRecoveryDone(M){
+ let ch=false;const list=PRIV.recovery.map(r=>{const o={...r};if(o.Status==='Active'&&num(o.Target)&&recovered(o.FlatID,o.StartMonth)>=num(o.Target)-0.005){o.Status='Done';o.DoneMonth=M;ch=true}return o});
+ if(ch){try{await saveRec(list);toast('Recovery complete – see the note at the top');render()}catch(err){toast(err.message)}}
+}
+addEventListener('click',async e=>{const b=e.target.closest('[data-recseen]');if(!b)return;const list=PRIV.recovery.map(r=>String(r.FlatID)===b.dataset.recseen&&r.Status==='Done'?{...r,Status:'Done – seen'}:r);try{await saveRec(list);render()}catch(err){toast(err.message)}});
+let RD=null;
+// average m³ a month over the last 12 months in which the flat used gas
+function avgUse(id){const bs=allBills(id).filter(b=>!b.cyl&&b.units>0).slice(-12);return bs.length?sum(bs,b=>b.units)/bs.length:0}
+// m³-per-cylinder value that recovers `amt` over `n` months at the flat's average use
+function autoM3(id,amt,n){const M=lastMonth(),p=rateInfo(M).perM3,d=m3pc(M),u=avgUse(id);if(!(amt>0)||!(n>0)||!u||!p)return null;return Math.round(d*p/(p+amt/(n*u))*100)/100}
+function mRecovery(){
+ const def=m3pc(lastMonth()),p=rateInfo(lastMonth()).perM3,flats=active().filter(m=>!isCyl(m));
+ if(!RD){RD={};for(const r of PRIV.recovery)RD[r.FlatID]={...r}}
+ const row=m=>{const r=RD[m.FlatID]||{},u=avgUse(m.FlatID),rc=r.Target?r2(recovered(m.FlatID,r.StartMonth)):0,has=num(r.Target)>0,m3=num(r.M3PerCyl);
+  const perMonth=has&&m3&&u?u*(p*def/m3-p):0;
+  return `<tr data-id="${esc(m.FlatID)}"${has?' style="background:var(--pan)"':''}><td><b>${esc(m.Flat)}</b><br><small class="mut">${esc(who(m))}</small></td>
+  <td class="n">${u?fmt3(u):'<span class="mut">no use</span>'}</td>
+  <td><input data-k="Target" inputmode="decimal" value="${esc(r.Target??'')}" placeholder="₹" style="max-width:110px"></td>
+  <td><input data-k="Months" inputmode="numeric" value="${esc(r.Months??'')}" placeholder="months" style="max-width:80px"></td>
+  <td><input data-k="M3PerCyl" inputmode="decimal" value="${esc(r.M3PerCyl??'')}" placeholder="${esc(fmt(def))}" style="max-width:90px;${m3&&m3!==def?'color:var(--red);font-weight:700':''}"><br><small class="mut" data-c="pm">${perMonth?'≈ ₹'+fmt(Math.round(perMonth))+'/month':(has&&!u?'no recent use':'')}</small></td>
+  <td><input data-k="Reason" value="${esc(r.Reason||'')}" placeholder="reason" style="min-width:150px"></td>
+  <td><input data-k="StartMonth" type="month" value="${esc(r.StartMonth||'')}" style="max-width:160px"></td>
+  <td><select data-k="Status">${['','Active','Stopped','Done','Done – seen'].map(o=>`<option value="${o}"${(r.Status||'')===o?' selected':''}>${o||'—'}</option>`).join('')}</select></td>
+  <td class="n">${has?`₹${fmt(rc)}<br><small style="color:var(--red)">₹${fmt(Math.max(0,r2(num(r.Target)-rc)))} left</small>`:''}</td></tr>`};
+ const hist=r=>{const rows=D.readings.filter(x=>String(x.FlatID)===String(r.FlatID)&&(!r.StartMonth||x.Month>=r.StartMonth)).sort((a,b)=>a.Month<b.Month?-1:1);let cum=0;
+  return rows.map(x=>{const b=bill(x.FlatID,x.Month);if(!b||b.empty)return'';const ex=num(x.Extra)||0;cum+=ex;return`<tr><td>${esc(mName(x.Month))}</td><td class="n">${fmt3(b.units)} m³</td><td class="n">₹${fmt(r2(b.gas-ex))}</td><td class="n" style="color:var(--red)">${ex?'₹'+fmt(ex):'—'}</td><td class="n">₹${fmt(r2(b.total))}</td><td class="n">₹${fmt(r2(cum))}</td><td class="n">₹${fmt(Math.max(0,r2(num(r.Target)-cum)))}</td></tr>`}).join('')};
+ const withRec=Object.values(RD).filter(r=>num(r.Target)>0);
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Dues recovery</h3><p class="mut" style="margin-top:0">For dues a tenant or a former owner left unpaid. Type the <b>amount</b> and the <b>number of months</b> for a flat: the app works out that flat’s own m³ value from its average use (default ${fmt(def)} m³, ₹${fmt(p)}/m³ now). Bills then carry the extra until the amount is recovered – the last month takes only what is left – and the flat goes back to ${fmt(def)} by itself. <b>Only the MC sees this.</b></p>
+ <div class="row" style="margin:8px 0"><input type="search" id="rq" placeholder="Search flat or name" style="max-width:280px"><select id="rf" style="width:auto"><option value="">All LPG users</option><option value="1">Only with a recovery</option></select></div>
+ <div class="scroll"><table id="rv"><thead><tr><th>Flat</th><th class="n">Avg m³/month</th><th>Dispute amount</th><th>Months</th><th>m³ value (auto)</th><th>Reason</th><th>From month</th><th>Status</th><th class="n">Recovered</th></tr></thead><tbody>${flats.map(row).join('')}</tbody></table></div>
+ <div class="row" style="margin-top:10px;position:sticky;bottom:0;background:var(--bg);padding:10px 0;border-top:1px solid var(--line)"><button class="btn p" id="rsv">Save</button><span class="mut" id="rmsg2"></span></div>
+ <p class="mut">Edit any row and press Save. A new or changed amount applies from the next bill saved; bills already made stay as they are. Usage lower than the average just makes it take a little longer. Set Status to “Stopped” to pause; clear the amount to remove.</p>
+ ${withRec.map(r=>`<h3>Flat ${esc(mem(r.FlatID)?.Flat||r.FlatID)} – recovered each month</h3><table class="stack"><thead><tr><th>Month</th><th class="n">Used</th><th class="n">Normal bill</th><th class="n">Recovered</th><th class="n">Bill sent</th><th class="n">Total recovered</th><th class="n">Left</th></tr></thead><tbody>${hist(r)||'<tr><td colspan="7" class="mut">No bills since the start month yet.</td></tr>'}</tbody></table>`).join('')}`;
+ const flt=()=>{const q=$('#rq').value.toLowerCase(),o=$('#rf').value;for(const tr of $$('#rv tbody tr')){const r=RD[tr.dataset.id];tr.hidden=(q&&!tr.innerText.toLowerCase().includes(q))||(o&&!(r&&num(r.Target)>0))}};$('#rq').oninput=flt;$('#rf').onchange=flt;
+ $('#rv').oninput=e=>{const i=e.target.closest('[data-k]');if(!i)return;const tr=i.closest('tr'),id=tr.dataset.id,r=RD[id]||(RD[id]={FlatID:id});r[i.dataset.k]=i.value;
+  if(i.dataset.k==='Target'||i.dataset.k==='Months'){const v=autoM3(id,num(r.Target),num(r.Months));const f=tr.querySelector('[data-k=M3PerCyl]');f.value=v??'';r.M3PerCyl=v??'';if(num(r.Target)>0){if(!r.Status){r.Status='Active';tr.querySelector('[data-k=Status]').value='Active'}if(!r.StartMonth){r.StartMonth=lastMonth();tr.querySelector('[data-k=StartMonth]').value=r.StartMonth}}}
+  const m3=num(r.M3PerCyl),u=avgUse(id),pm=num(r.Target)>0&&m3&&u?u*(p*def/m3-p):0;const fm=tr.querySelector('[data-k=M3PerCyl]');fm.style.color=m3&&m3!==def?'var(--red)':'';fm.style.fontWeight=m3&&m3!==def?'700':'';
+  tr.querySelector('[data-c=pm]').textContent=pm?'≈ ₹'+fmt(Math.round(pm))+'/month':(num(r.Target)>0&&!u?'no recent use':'')};
+ $('#rv').onchange=$('#rv').oninput;
+ $('#rsv').onclick=async()=>{const list=[];for(const r of Object.values(RD)){if(!(num(r.Target)>0))continue;if(!(num(r.M3PerCyl)>0)||num(r.M3PerCyl)>=def){toast(`Flat ${mem(r.FlatID)?.Flat}: the m³ value must be below ${fmt(def)}`);return}
+   list.push({FlatID:r.FlatID,M3PerCyl:num(r.M3PerCyl),Target:num(r.Target),Months:num(r.Months)||'',Reason:r.Reason||'',StartMonth:r.StartMonth||lastMonth(),Status:r.Status||'Active',DoneMonth:String(r.Status||'').startsWith('Done')?(r.DoneMonth||''):''})}
+  try{await saveRec(list);RD=null;toast('Recovery saved');mRecovery()}catch(err){$('#rmsg2').textContent=err.message}};
+}
+/* ======== Router ======== */
+let route='home',arg='',sub=(()=>{try{return localStorage.getItem('lpgSub')||'readings'}catch{return 'readings'}})();
+function parse(){const h=decodeURIComponent(location.hash.slice(1)||'home').split('/');route=h[0]||'home';arg=h[1]||'';if(route==='mc'&&arg){sub=arg;try{localStorage.setItem('lpgSub',sub)}catch{}}}
+addEventListener('hashchange',()=>{parse();render();scrollTo(0,0)});
+function render(){
+ if(!D)return;
+ $('#hn').textContent=S('assoc')||'LPG Billing';$('#ha').textContent=(S('addr')?S('addr')+' · ':'')+'LPG bank usage & bills';
+ for(const a of $$('#nav a'))a.setAttribute('aria-current',a.dataset.r===(route==='flat'?'home':route));
+ ({home:vHome,flat:vFlat,report:vReport,help:vHelp,mc:vMC}[route]||vHome)();
+ const na=$('#nav [aria-current=true]');if(na){const n=$('#nav');n.scrollLeft=na.offsetLeft-(n.clientWidth-na.offsetWidth)/2}
+}
+
+/* ======== Resident views ======== */
+let hm=null,hq='',hu=false;
+function vHome(){
+ const ms=months(),cur=ms[ms.length-1]||lastMonth();if(!hm)hm=cur;const isCur=hm===cur,list=active();
+ let h=`<div class="row sp"><div><h2>${esc(invT(hm))}</h2><p style="margin:0;font-weight:600">${esc(useT(hm))} · readings of 1–4 ${esc(mName(inv(hm)))} · rate from the ${esc(mName(hm))} purchase</p><p class="mut" style="margin:0">${isCur?'Latest bills. Find your flat below and press <b>Pay now</b>.':'Past month – record only. Choose the latest month to pay.'}</p></div>
+ <div class="row" style="flex-wrap:nowrap"><button class="btn s" id="mp" aria-label="Previous month">‹</button><input type="month" id="mo" value="${esc(inv(hm))}" style="width:170px" aria-label="Invoice month"><button class="btn s" id="mn" aria-label="Next month">›</button></div></div>
+ ${monthSummary(hm)}
+ <h3 style="font-size:20px">Flats · ${esc(invT(hm))}</h3>
+ <div class="row" style="margin-bottom:12px"><input type="search" id="q" placeholder="Search flat or name" value="${esc(hq)}" style="max-width:340px;flex:1"><select id="hu" style="width:auto"><option value="">All flats</option><option value="1"${hu?' selected':''}>${isCur?'Not paid only':'Not paid only'}</option></select><span class="mut" id="hun"></span></div>
+ <div class="fcards" id="hc">${list.map(m=>flatCard(m,hm,isCur)).join('')}</div>
+ ${list.length?'':'<div class="empty">No members yet. The MC adds flats under MC → Members.</div>'}`;
+ $('#v').innerHTML=h;
+ const setM=k=>{hm=k;vHome()};
+ $('#mo').onchange=e=>/^\d{4}-\d{2}$/.test(e.target.value)&&setM(prevKey(e.target.value));$('#mp').onclick=()=>setM(prevKey(hm));$('#mn').onclick=()=>setM(nextKey(hm));
+ const filt=()=>{let n=0,a=0;for(const c of $$('#hc .fc')){c.hidden=(!!hq&&!c.dataset.s.includes(hq.toLowerCase()))||(hu&&!c.dataset.due);if(c.dataset.due){n++;a+=ledger(c.dataset.id).out}}$('#hun').textContent=isCur?(n?`${n} flat${n>1?'s':''} not paid · ${inr(a)} in all`:'Everyone has paid'):(n?`${n} bill${n>1?'s':''} not paid`:'All bills of this invoice are paid')};filt();
+ $('#hu').onchange=e=>{hu=!!e.target.value;filt()};
+ $('#q').oninput=e=>{hq=e.target.value;filt()};
+}
+let showAll=false;addEventListener('hashchange',()=>showAll=false);
+function vFlat(){
+ const m=mem(arg);if(!m){$('#v').innerHTML='<p>Flat not found. <a href="#home">Back to bills</a></p>';return}
+ const L=ledger(m.FlatID),last=L.bills.filter(b=>!b.old).pop()||L.bills[L.bills.length-1],ms=months(),lm=ms[ms.length-1];
+ const pend=lm&&rd(lm,m.FlatID)&&!bill(m.FlatID,lm)?.approved?rd(lm,m.FlatID):null;
+ const up=upiLink(L.out,`LPG ${m.Flat}`);
+ let h=`<p><a href="#home">← All flats</a></p><div class="row sp"><div><h2>Flat ${esc(m.Flat)}</h2><p class="mut" style="margin:0">${esc(who(m))}${blk(m)?' · '+esc(blk(m)):''}${m.Occupancy?' · '+esc(m.Occupancy):''}${isCyl(m)?' · uses cylinders':''}${m.MeterNo&&!isCyl(m)?' · Meter no. '+esc(m.MeterNo):''}</p></div></div>
+ <div class="split" style="margin-top:16px"><div class="card"><span class="mut">${due(L.out)?'Amount to pay now':adv(L.out)?'Advance with association':'Nothing due'}</span><div class="big" style="color:${due(L.out)?'var(--red)':'var(--ok)'}">${inr(due(L.out)||adv(L.out)?Math.abs(L.out):0)}</div>
+ ${due(L.out)&&up?`<div class="row" style="margin-top:12px"><a class="btn pay" href="${esc(up)}">Pay now ${inr(L.out)}</a></div><div class="qr" id="qr"></div><p class="mut">Scan with GPay / PhonePe / Paytm · UPI ID ${esc(S('upi'))}</p><div class="note" style="margin:8px 0 0"><b>After paying, share the payment screenshot in the LPG WhatsApp group.</b> The MC then marks your bill paid.${/^https:\/\//.test(S('groupLink')||'')?` <a href="${esc(S('groupLink'))}" target="_blank" rel="noopener">Open LPG group</a>`:''}</div>`:''}
+ ${pend?`<div class="note">Reading for ${esc(mName(pend.Month))} received — waiting for MC check.</div>`:''}</div>
+ <div class="card">${last?`<b>Latest bill · ${esc(mName(last.M))}</b><pre class="bill" style="margin-top:8px">${esc(billText(last))}</pre>`:'<p class="mut">No bills yet.</p>'}</div></div>`;
+ h+=notesBlock(m);
+ if(L.bills.length){const mx=Math.max(0.001,...L.bills.slice(-12).map(b=>b.kg));
+  h+=`<h3>Gas used per month <span class="mut">· last 12 months</span></h3>${(()=>{const t=blk(m).slice(-5);if(!t||!last||last.cyl)return '';const us=active().filter(x=>blk(x).endsWith(t)).map(x=>bill(x.FlatID,last.M)).filter(b=>b&&b.approved&&!b.empty&&b.units>0).map(b=>b.units);return us.length>2?`<p class="mut">${esc(mName(last.M))}: this flat ${fmt3(last.units)} m³ · average of ${us.length} ${esc(t)} flats using gas ${fmt3(sum(us,x=>x)/us.length)} m³</p>`:''})()}<div class="bars">${L.bills.slice(-12).reverse().map(b=>`<div><span>${esc(mShort(b.M))}</span><i style="width:${(b.kg/mx*100).toFixed(1)}%"></i><em>${b.cyl?fmt(b.count)+' cyl':fmt3(b.units)+' '+b.unit}</em></div>`).join('')}</div>
+  <h3>Bills (${L.bills.length})</h3><table class="stack"><thead><tr><th>Invoice</th><th>Usage month</th><th class="n">Reading</th><th class="n">Used</th><th class="n">Rate</th><th class="n">Bill</th><th>Status</th></tr></thead><tbody>
+  ${L.bills.slice().reverse().slice(0,showAll?999:24).map(b=>`<tr><td><small>${esc(invNo(m,b.M))}</small></td><td><b>${esc(mName(b.M))}</b></td><td class="n">${b.cyl?fmt(b.count)+' cyl':fmt3(b.prev)+' → '+fmt3(b.curr)}</td><td class="n">${b.cyl?fmt(b.kg)+' kg':fmt3(b.units)+' '+b.unit}</td><td class="n">${b.cyl?'₹'+fmt(b.price)+'/cyl':'₹'+fmt(b.unit==='kg'?b.rate:b.perM3Eff)+'/'+b.unit}</td><td class="n">₹${fmt(b.total)}</td><td><span class="pill ${b.old?'':b.paidOff?'ok':'due'}">${b.old?'Excel record':b.paidOff?'Paid':'Due'}</span>${b.row.Note?`<br><small class="mut">${esc(b.row.Note)}</small>`:''}</td></tr>`).join('')}</tbody></table>${L.bills.length>24&&!showAll?'<button class="btn s" id="sa" style="margin-top:8px">Show all '+L.bills.length+' months</button>':''}`}
+ h+=`<h3>Payments received</h3>${L.pays.length?`<table class="stack"><thead><tr><th>Receipt no.</th><th>Date</th><th class="n">Amount</th><th>Mode</th><th>Ref</th></tr></thead><tbody>${L.pays.slice().reverse().slice(0,showAll?999:24).map(p=>`<tr><td><small>${esc(p.ReceiptNo||'')}</small></td><td>${esc(fDate(p.Date))}</td><td class="n">${p.Mode==='Adjustment'?(num(p.Amount)<0?'−':'+')+'₹'+fmt(Math.abs(num(p.Amount))):inr(num(p.Amount))}</td><td>${esc(p.Mode||'')}</td><td>${esc(p.Ref||p.Note||'')}</td></tr>`).join('')}</tbody></table>`:'<p class="mut">None recorded yet.</p>'}
+ ${L.open?`<p class="mut">Balance brought forward${LS()?' at the start of '+esc(mName(LS())):''}: ${L.open<0?inr(-L.open)+' advance':inr(L.open)+' due'}</p>`:''}`;
+ $('#v').innerHTML=h;$('#sa')&&($('#sa').onclick=()=>{showAll=true;vFlat()});bindNotes(m);
+ if(due(L.out)&&up&&window.QRCode&&$('#qr'))new QRCode($('#qr'),{text:up,width:150,height:150});
+}
+function vSubmit(){
+ const list=active(),pre=arg&&mem(arg)?arg:'';
+ $('#v').innerHTML=`<h2>Send your meter reading</h2><p class="mut">Send your meter reading and a photo here. The MC checks it against the photo before the bill is made.</p>
+ <form id="sf" style="max-width:520px;display:grid;gap:14px;margin-top:14px">
+ <label class="f">Flat<select name="flat" required><option value="">Choose your flat</option>${list.map(m=>`<option value="${esc(m.FlatID)}"${m.FlatID==pre?' selected':''}>${esc(m.Flat)} – ${esc(who(m))}</option>`).join('')}</select></label>
+ <label class="f">Usage month<input type="month" name="month" value="${esc(lastMonth())}" required></label>
+ <div id="fx"></div>
+ <label class="f">Meter photo<input type="file" name="photo" accept="image/*" capture="environment"></label>
+ <img id="pv" alt="" style="max-width:220px;border-radius:10px;display:none">
+ <button class="btn p" type="submit" id="sb">Send reading</button><p class="mut" id="sm"></p></form>
+ ${S('caretaker')?`<p class="mut" style="max-width:520px">Or send the meter photo to the caretaker on WhatsApp: <a href="${esc('https://wa.me/'+phone(S('caretaker')))}" target="_blank" rel="noopener">${esc(S('caretaker'))}</a></p>`:''}
+ <div class="note" style="max-width:520px">How to read the meter: black digits are whole m³, red digits are the decimals. Example: <b>00157</b> black + <b>229</b> red → <b>157.229</b>.</div>`;
+ const f=$('#sf');
+ const fx=()=>{const m=mem(f.flat.value);$('#fx').innerHTML=isCyl(m)?`<label class="f">Cylinders taken this month<input name="cyl" type="number" min="0" step="1" inputmode="numeric" required></label>`:`<label class="f">Current reading (m³)${m?.MeterNo?` · meter no. ${esc(m.MeterNo)}`:''}${m?` · last approved ${fmt(prevReading(m.FlatID,f.month.value),3)}`:''}<input name="curr" inputmode="decimal" placeholder="e.g. 157.229" required></label>`};
+ fx();f.flat.onchange=fx;f.month.onchange=fx;
+ let photo='';
+ f.photo.onchange=async()=>{const file=f.photo.files[0];if(!file)return;try{photo=await shrink(file,1280);$('#pv').src='data:image/jpeg;base64,'+photo;$('#pv').style.display='block'}catch{toast('Could not read the photo')}};
+ f.onsubmit=async e=>{e.preventDefault();const m=mem(f.flat.value);if(!m)return;
+  const row={Month:f.month.value,FlatID:m.FlatID};
+  if(isCyl(m))row.Cylinders=num(f.cyl.value);else{const c=num(f.curr.value);if(c==null){toast('Enter the reading as a number');return}const p=prevReading(m.FlatID,f.month.value);if(c<p&&!window.confirmLow){window.confirmLow=1;$('#sm').textContent=`This is lower than the last reading (${fmt(p,3)}). Check and press Send again.`;return}row.Curr=c}
+  if(!photo&&!isCyl(m)){$('#sm').textContent='Please add a meter photo.';return}
+  $('#sb').disabled=true;$('#sm').textContent='Sending…';
+  try{await apiPost('submitReading',{row,photo});window.confirmLow=0;$('#sm').textContent='';toast('Thank you! Reading sent for flat '+m.Flat);await reload();location.hash='flat/'+encodeURIComponent(m.FlatID)}
+  catch(err){$('#sm').textContent=err.message;$('#sb').disabled=false}};
+}
+function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();img.onload=()=>{const k=Math.min(1,max/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(img.src);res(c.toDataURL('image/jpeg',.72).split(',')[1])};img.onerror=rej;img.src=URL.createObjectURL(file)})}
+/* ======== Cylinder stock log (full cylinders in the LPG store) ======== */
+const STK={'Opening':'Opening stock','Count':'Stock count','Purchase':'Purchase','To bank':'Connected to LPG bank','To flat':'Taken by flat / person','Returned':'Returned full','Adjustment':'Adjustment (±)','Empty returned':'Empties returned to agency','Empty count':'Empty cylinders counted'};
+const stkOrd={Opening:0,Count:1,Purchase:2,Returned:3,'To bank':4,'To flat':5,Adjustment:6,'Empty returned':7,'Empty count':8};
+function stockLog(){if(C.stk)return C.stk;
+ const ev=[...D.purchases.map(p=>({ID:'P'+p.ID,pid:p.ID,imp:/^From the old Excel/.test(p.Note||''),Date:String(p.Date).slice(0,10),Type:'Purchase',Cylinders:num(p.Cylinders)||0,Note:[p.Supplier,p.BillNo&&'bill '+p.BillNo].filter(Boolean).join(' · ')})),
+  ...D.stock.map(x=>({...x,Date:String(x.Date).slice(0,10),Cylinders:num(x.Cylinders)||0}))].sort((a,b)=>a.Date<b.Date?-1:a.Date>b.Date?1:(stkOrd[a.Type]??9)-(stkOrd[b.Type]??9));
+ // nothing before the first opening stock / count is part of the stock (e.g. purchases imported from the old Excel sheet)
+ const f0=ev.findIndex(e=>e.Type==='Opening'||e.Type==='Count');if(f0>0)ev.splice(0,f0);else if(f0<0)for(let i=ev.length-1;i>=0;i--)if(ev[i].imp||ev[i].EnteredBy==='Import')ev.splice(i,1);
+ let bal=0,started=false;
+ for(const e of ev){e.before=bal;
+  if(e.Type==='Opening'||e.Type==='Count'){e.diff=started?r2(e.Cylinders-bal):0;e.first=!started;bal=e.Cylinders;started=true}
+  else if(/^Empty/.test(e.Type)){e.chg=0;e.empty=true}
+  else{const sg=e.Type==='Purchase'||e.Type==='Returned'?1:e.Type==='Adjustment'?1:-1;e.chg=sg*e.Cylinders;bal=r2(bal+e.chg)}
+  e.after=bal}
+ return C.stk={ev,now:bal,started}}
+const stkWho=e=>{const m=e.FlatID&&mem(e.FlatID);return [m?'Flat '+m.Flat+(who(m)?' · '+who(m):''):'',e.TakenBy&&(!m||e.TakenBy!==who(m))?e.TakenBy:''].filter(Boolean).join(' – ')};
+function stockMonths(){const {ev}=stockLog();if(!ev.length)return[];
+ const ms=[...new Set([...ev.map(e=>e.Date.slice(0,7)),thisMonth()])].sort();const out=[];let bal=0;
+ for(const M of ms){const es=ev.filter(e=>e.Date.slice(0,7)===M);const r={M,open:bal,bought:0,bank:0,flat:0,ret:0,diff:0};
+  for(const e of es){if(e.Type==='Purchase')r.bought+=e.Cylinders;else if(e.Type==='To bank')r.bank+=e.Cylinders;else if(e.Type==='To flat')r.flat+=e.Cylinders;else if(e.Type==='Returned')r.ret+=e.Cylinders;else if(e.Type==='Adjustment')r.diff+=e.Cylinders;else if(e.first)r.open=r2(r.open+e.after-e.before);else if(e.diff)r.diff+=e.diff;bal=e.after}
+  r.close=bal;out.push(r)}return out.reverse()}
+const thisMonth=()=>today().slice(0,7);
+const flatTaken=(id,M)=>sum(D.stock.filter(x=>x.Type==='To flat'&&!x.Charged&&String(x.FlatID)===String(id)&&String(x.Date).slice(0,7)===M),x=>num(x.Cylinders)||0);
+function stockTables(mc,lim){const L=stockLog(),ms=stockMonths();if(!L.ev.length)return `<p class="mut">No stock entries yet.</p>`;
+ const sg=v=>v>0?'+'+fmt(v):v<0?'−'+fmt(-v):'0';
+ return `<div class="kpis"><div class="kpi ${L.now<=2?'r':'g'}"><b>${fmt(L.now)}</b><span>Full cylinders in store now</span></div><div class="kpi"><b>${fmt(ms[0]?.bank||0)}</b><span>Connected to bank in ${esc(mShort(ms[0]?.M||''))}</span></div><div class="kpi"><b>${fmt(ms[0]?.flat||0)}</b><span>Taken by flats in ${esc(mShort(ms[0]?.M||''))}</span></div></div>
+ ${L.started?'':`<div class="note">No opening stock entered yet${mc?' – add an <b>Opening stock</b> entry with the count of full cylinders in the store.':'.'}</div>`}
+ <h3>Stock by month</h3><div class="scroll"><table class="stack"><thead><tr><th>Month</th><th class="n">Opening</th><th class="n">+ Bought</th><th class="n">− To bank</th><th class="n">− Taken by flats</th><th class="n">+ Returned</th><th class="n">Count diff. / adj.</th><th class="n">Closing</th></tr></thead><tbody>
+ ${ms.map(r=>`<tr><td><b>${esc(mName(r.M))}</b></td><td class="n">${fmt(r.open)}</td><td class="n">${r.bought?fmt(r.bought):'—'}</td><td class="n">${r.bank?fmt(r.bank):'—'}</td><td class="n">${r.flat?fmt(r.flat):'—'}</td><td class="n">${r.ret?fmt(r.ret):'—'}</td><td class="n"${r.diff?' style="color:var(--red)"':''}>${r.diff?sg(r.diff):'—'}</td><td class="n"><b>${fmt(r.close)}</b></td></tr>`).join('')}</tbody></table></div>
+ <h3>Stock log – who took what, when</h3><div class="scroll"><table class="stack" id="sl"><thead><tr><th>Date</th><th>What</th><th class="n">Cylinders</th><th>Taken by / for</th><th class="n">In store after</th><th>Note</th>${mc?'<th></th>':''}</tr></thead><tbody>
+ ${L.ev.slice().reverse().slice(0,lim||9999).map(e=>`<tr data-id="${esc(e.ID)}"><td>${esc(fDate(e.Date))}</td><td>${esc(STK[e.Type]||e.Type)}</td><td class="n">${e.Type==='Opening'||e.Type==='Count'?`= ${fmt(e.Cylinders)}${e.diff?`<br><small style="color:var(--red)">${sg(e.diff)} vs log</small>`:''}`:sg(e.chg)}</td><td>${esc(stkWho(e))}</td><td class="n"><b>${fmt(e.after)}</b></td><td>${esc(e.Note||'')}${e.Type==='To flat'&&e.FlatID&&!e.Charged&&!isCyl(mem(e.FlatID))?`<br><small>Added to the ${esc(mName(e.Date.slice(0,7)))} bill</small>`:''}${e.EnteredBy?`<br><small class="mut">by ${esc(e.EnteredBy)}</small>`:''}</td>${mc?`<td>${e.pid?'<small class="mut">edit in Purchases</small>':'<button class="btn s" data-del>Delete</button>'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+function mStock(){const L=stockLog(),list=D.members.slice().sort(nat);
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Stock log</h3><p class="mut" style="margin-top:0">Record every full cylinder that leaves or comes back to the LPG store: connected to the bank, taken by a flat or a person (e.g. Jagan), or returned. A cylinder taken by a flat is <b>added to that flat’s bill</b> for the month, at the cost of one cylinder. Purchases are added automatically from <b>Purchases & rate</b>, with the stock count made at each delivery. Everyone can see this log on the <b>Gas account</b> page.</p>
+ <form id="kf" class="grid2" style="align-items:end">
+ <label class="f">Date<input type="date" name="date" value="${today()}" required></label>
+ <label class="f">What<select name="type">${['To bank','To flat','Returned','Count','Opening','Adjustment','Empty returned','Empty count'].map(t=>`<option value="${t}">${STK[t]}</option>`).join('')}</select></label>
+ <label class="f" id="kc">Cylinders<input name="cyl" inputmode="decimal" value="1" required></label>
+ <label class="f" id="kfl">Flat<select name="flat"><option value="">— not a flat —</option>${list.map(m=>`<option value="${esc(m.FlatID)}">${esc(m.Flat)} – ${esc(who(m))}</option>`).join('')}</select></label>
+ <label class="f" id="ktb">Taken by (name)<input name="by" placeholder="e.g. Jagan / caretaker"></label>
+ <label class="f">Note<input name="note" placeholder="optional"></label>
+ <div><p class="mut" id="kp" style="margin:0 0 8px">In store now: <b>${fmt(L.now)}</b></p><button class="btn p">Save entry</button></div></form>
+ ${stockTables(true)}`;
+ const f=$('#kf');const sync=()=>{const t=f.type.value;$('#kc').firstChild.textContent=t==='Count'||t==='Opening'?'Full cylinders counted in store':t==='Adjustment'?'Cylinders (+ or −)':'Cylinders';$('#kfl').style.display=t==='To flat'||t==='Returned'?'':'none';
+  const n=num(f.cyl.value);$('#kp').innerHTML=`In store now: <b>${fmt(L.now)}</b>`+(n!=null?(t==='Count'||t==='Opening'?` → counted ${fmt(n)}${L.started&&n!==L.now?` <span style="color:var(--red)">(${n>L.now?'+':'−'}${fmt(Math.abs(n-L.now))} vs log)</span>`:''}`:` → after: <b>${fmt(r2(L.now+(t==='Returned'||t==='Adjustment'?n:-n)))}</b>`):'')};
+ f.oninput=f.onchange=sync;sync();
+ f.flat.onchange=()=>{const m=mem(f.flat.value);if(m&&!f.by.value)f.by.value=who(m)};
+ f.onsubmit=async e=>{e.preventDefault();const t=f.type.value,n=num(f.cyl.value);if(n==null||(n<=0&&t!=='Adjustment'&&t!=='Count'&&t!=='Opening')){toast('Enter the number of cylinders');return}
+  if(t==='To flat'&&!f.flat.value&&!f.by.value.trim()){toast('Choose the flat or type who took it');return}
+  if((t==='To bank'||t==='To flat')&&L.started&&n>L.now&&!f.dataset.ok){f.dataset.ok=1;toast('Only '+fmt(L.now)+' in store by the log. Save again to keep it.');return}
+  try{await apiPost('addStock',{row:{Date:f.date.value,Type:t,Cylinders:n,FlatID:t==='To flat'||t==='Returned'?f.flat.value:'',TakenBy:f.by.value.trim(),Note:f.note.value.trim(),EnteredBy:'MC'}});toast('Stock entry saved');await reload()}catch(err){toast(err.message)}};
+ $('#sl')?.addEventListener('click',async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}try{await apiPost('deleteStock',{id:b.closest('tr').dataset.id});await reload()}catch(err){toast(err.message)}});
+}
+function vReport(){
+ const ms=months(),cur=ms[ms.length-1]||lastMonth();if(!hm)hm=cur;
+ const L=stockLog(),st=stockFor(hm),ca=cashFor(hm),f0=L.started?L.ev.find(x=>x.Type==='Opening'||x.Type==='Count').Date.slice(0,7):'';
+ const start=[f0&&prevKey(f0),CS()].filter(Boolean).sort()[0]||'';const ov=[];if(start)for(let k=start;k<=prevKey(thisMonth());k=nextKey(k))ov.push(k);
+ const sg=v=>v>0?'+'+fmt(v):v<0?'−'+fmt(-v):'0';
+ $('#v').innerHTML=`<div class="row sp"><div><h2>LPG account · ${esc(invT(hm))}</h2><p style="margin:0;font-weight:600">${esc(useT(hm))}</p><p class="mut" style="margin:0">Purchase, rate, gas used, cylinder stock and cash for one month. Open to all members.</p></div>
+ <div class="row" style="flex-wrap:nowrap"><button class="btn s" id="mp" aria-label="Previous month">‹</button><input type="month" id="mo" value="${esc(inv(hm))}" style="width:170px" aria-label="Invoice month"><button class="btn s" id="mn" aria-label="Next month">›</button></div></div>
+ ${monthSummary(hm)}
+ <h3>Cylinder movements · ${esc(mName(per(hm)))}</h3>${st&&st.ev.length?`<div class="scroll"><table class="acct"><thead><tr><th>Date</th><th>What</th><th class="n">Cylinders</th><th>Taken by / for</th><th class="n">In store after</th><th>Note</th></tr></thead><tbody>${st.ev.map(e=>`<tr><td>${esc(fDate(e.Date))}</td><td>${esc(STK[e.Type]||e.Type)}</td><td class="n">${e.Type==='Opening'||e.Type==='Count'?'= '+fmt(e.Cylinders)+(e.diff?` <small style="color:var(--red)">(${sg(e.diff)})</small>`:''):sg(e.chg)}</td><td>${esc(stkWho(e))}</td><td class="n"><b>${fmt(e.after)}</b></td><td>${esc(e.Note||'')}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mut">No cylinder movements recorded in this month.</p>'}
+ <h3>Cash movements · ${esc(mName(per(hm)))}</h3>${ca?`<div class="scroll"><table class="acct"><thead><tr><th>Date</th><th>Details</th><th>Account</th><th class="n">Received</th><th class="n">Paid</th></tr></thead><tbody>
+ <tr><td colspan="3"><b>Opening</b> · in hand ₹${f2(ca.cash.open)} · bank ₹${f2(ca.bank.open)}</td><td class="n" colspan="2"><b>₹${f2(ca.open)}</b></td></tr>
+ ${ca.mv.map(x=>`<tr><td>${esc(fDate(x.d))}</td><td>${esc(x.t)}</td><td>${esc(x.a)}</td><td class="n">${x.v>0?'₹'+f2(x.v):''}</td><td class="n">${x.v<0?'₹'+f2(-x.v):''}</td></tr>`).join('')}
+ </tbody><tfoot><tr><th colspan="3">Closing ₹${f2(ca.close)} · in hand ₹${f2(ca.cash.close)} · bank ₹${f2(ca.bank.close)}</th><th class="n">₹${f2(ca.in)}</th><th class="n">₹${f2(ca.out)}</th></tr></tfoot></table></div>`:`<p class="mut">${CS()?`Cash is kept from ${esc(mName(inv(CS())))}.`:'Cash is kept from the month the MC enters the opening cash.'}</p>`}
+ ${ov.length?`<h3>Month by month</h3><div class="scroll"><table class="acct"><thead><tr><th>Invoice</th><th class="n">Opening stock</th><th class="n">Bought</th><th class="n">Used / taken</th><th class="n">Closing stock</th><th class="n">Opening cash</th><th class="n">Received</th><th class="n">Paid for LPG</th><th class="n">Closing cash</th></tr></thead><tbody>${ov.slice().reverse().map(k=>{const s=stockFor(k),c=cashFor(k);return`<tr><td><b>${esc(mName(inv(k)))}</b></td><td class="n">${s?fmt(s.open):'—'}</td><td class="n">${s?fmt(s.bought):'—'}</td><td class="n">${s?fmt(s.bank+s.flat):'—'}</td><td class="n"><b>${s?fmt(s.close):'—'}</b></td><td class="n">${c?'₹'+fmt(c.open):'—'}</td><td class="n">${c?'₹'+fmt(c.in):'—'}</td><td class="n">${c?'₹'+fmt(c.out):'—'}</td><td class="n"><b>${c?'₹'+fmt(c.close):'—'}</b></td></tr>`}).join('')}</tbody></table></div>`:''}
+ <p class="mut">${start?`As in the Excel files: the invoice of a month bills the previous month’s usage at the previous month’s purchase rate; stock and cash are the movements in the invoice month. Kept from the ${esc(mName(inv(start)))} invoice. `:''}Earlier months come from the old Excel sheets: bills and rates only, without stock or cash.</p>${annualHtml()}${safetyHtml()}`;
+ $('#fys')&&($('#fys').onchange=e=>{annual.sel=+e.target.value;vReport()});
+ const setM=k=>{hm=k;vReport()};
+ $('#mo').onchange=e=>/^\d{4}-\d{2}$/.test(e.target.value)&&setM(prevKey(e.target.value));$('#mp').onclick=()=>setM(prevKey(hm));$('#mn').onclick=()=>setM(nextKey(hm));
+}
+
+/* ======== MC views ======== */
+function vMC(){
+ if(!PIN){$('#v').innerHTML=`<h2>Management Committee</h2><p class="mut">Enter the MC PIN to add readings, payments and purchases.</p><form id="pf" class="row" style="max-width:360px;margin-top:12px"><input type="password" name="pin" inputmode="numeric" placeholder="MC PIN" autocomplete="current-password" required style="flex:1"><button class="btn p">Unlock</button></form>`;
+  $('#pf').onsubmit=async e=>{e.preventDefault();PIN=e.target.pin.value.trim();try{await apiPost('checkPin');try{localStorage.setItem('lpgPin',PIN)}catch{}await loadPrivate();vMC()}catch(err){PIN='';toast(err.message)}};return}
+ const tabs=[['purchases','1 · Purchases & rate'],['readings','2 · Readings'],['send','3 · Send bills'],['collect','4 · Collections'],['payments','5 · Payments'],['stock','Stock log'],['expenses','Expenses'],['cash','Cash & bank'],['complaints','Complaints'],['recovery','Recovery'],['safety','Safety'],['members','Members'],['audit','Audit log'],['export','Export CSV'],['settings','Settings']];
+ $('#v').innerHTML=`<div class="row sp" style="margin-bottom:10px"><div><h2>MC desk</h2><p class="mut" style="margin:0">Every month: steps 1 → 5 in order. The rest when needed.</p></div><div class="row" style="align-items:center"><label class="f" style="flex-direction:row;align-items:center;gap:6px">Your name<input id="byn" value="${esc(BY)}" placeholder="for the audit trail" style="width:170px;min-height:36px"></label><button class="btn s" id="lo">Lock</button></div></div>${(()=>{const n=pendingApprovals().length;return n?`<div class="note" style="border-left-color:var(--warn)"><b>${n} entr${n>1?'ies':'y'} waiting for approval</b> by a second MC member – see Purchases and Expenses.</div>`:''})()}${S('closedThrough')?`<p class="mut" style="margin:0 0 8px">Closed up to the ${esc(mName(S('closedThrough')))} invoice – older entries are locked.</p>`:''}<div class="subnav">${tabs.map(([k,l],n)=>`${n===5?'<span class="sdiv" aria-hidden="true"></span>':''}<a href="#mc/${k}" aria-current="${sub===k}">${l}</a>`).join('')}</div><div id="mv"></div>`;$('#mv').className='';
+ {const a=$('.subnav [aria-current=true]'),n=$('.subnav');if(a&&n)n.scrollLeft=a.offsetLeft-n.offsetLeft-(n.clientWidth-a.offsetWidth)/2}
+ $('#byn').onchange=e=>{BY=e.target.value.trim();try{localStorage.setItem('lpgBy',BY)}catch{}toast(BY?'Entries will be signed “'+BY+'”':'Name cleared')};
+ $('#lo').onclick=()=>{PIN='';PRIV={recovery:[]};try{localStorage.removeItem('lpgPin')}catch{}vMC()};
+ ({readings:mReadings,send:mSend,collect:mCollect,recovery:mRecovery,payments:mPayments,purchases:mPurchases,stock:mStock,expenses:mExpenses,cash:mCash,safety:mSafety,audit:mAudit,members:mMembers,complaints:mComplaints,export:mExport,settings:mSettings}[sub]||mReadings)();
+}
+let rm=null,edits={},RZ=(()=>{try{return localStorage.getItem('lpgRz')||'2'}catch{return '2'}})();
+function mReadings(){
+ if(!rm)rm=lastMonth();const ri=rateInfo(rm),list=active();
+ const pend=list.filter(m=>{const r=rd(rm,m.FlatID);return r&&r.Status!=='Approved'}).length;
+ let h=`<div class="row sp"><div><h3 style="margin:0">Readings · ${esc(useT(rm))} <small class="mut">→ ${esc(invT(rm))}</small></h3><p class="mut" style="margin:0">${S('meterUnit')==='kg'?`Rate ₹${fmt(ri.perKg)}/kg`:`Rate ₹${fmt(ri.perM3)}/m³ = ₹${fmt(cylPrice(rm))} per cylinder ÷ ${fmt(m3pc(rm))} m³`} (${esc(ri.src)})</p></div>
+ <div class="row"><span class="zbtn" role="group" aria-label="Text size">${[['1','A'],['2','A+'],['3','A++']].map(([z,l])=>`<button type="button" data-z="${z}" aria-pressed="${RZ===z}" style="font-size:${12+3*z}px">${l}</button>`).join('')}</span><input type="month" id="rmo" value="${esc(rm)}" style="width:170px"><button class="btn s" id="tick">Tick all with readings</button></div></div>
+ ${recBanner()}
+ ${pend?`<div class="note">${pend} reading${pend>1?'s':''} sent by residents waiting for your check — compare with the photo, correct if needed, tick and save.</div>`:''}
+ <div class="scroll"><table class="stack" id="rt" style="margin-top:10px"><thead><tr><th>Flat</th><th class="n">Previous reading (auto)</th><th class="n">Current reading / cylinders</th><th class="n">Used</th><th class="n">Bill</th><th>Photo</th><th>m³/cyl</th><th>Approved</th><th>MC note</th><th></th></tr></thead><tbody>`;
+ for(const m of list){const r=rd(rm,m.FlatID)||{},cyl=isCyl(m),tk=cyl?flatTaken(m.FlatID,rm):0;if(tk&&(r.Cylinders??'')===''&&edits[m.FlatID]?.Cylinders===undefined)(edits[m.FlatID]||(edits[m.FlatID]={})).Cylinders=String(tk);const e=edits[m.FlatID]||{};
+  const v=k=>e[k]!==undefined?e[k]:(r[k]??'');const ap=e.Status!==undefined?e.Status==='Approved':r.Status==='Approved';
+  h+=`<tr data-id="${esc(m.FlatID)}"${r.Status==='Pending'?' style="background:var(--pan)"':''}><td><b>${esc(m.Flat)}</b> <small class="mut">${esc(who(m))}${m.MeterNo?' · M# '+esc(m.MeterNo):''}</small>${r.Source==='Resident'?'<br><span class="pill wait">Sent by resident</span>':''}</td>
+  <td class="n">${cyl?'<span class="mut">cylinder</span>':`<input data-k="Prev" inputmode="decimal" value="${esc(v('Prev'))}" placeholder="${esc(fmt3(prevReading(m.FlatID,rm)))}" aria-label="Previous reading">`}</td>
+  <td class="n"><input data-k="${cyl?'Cylinders':'Curr'}" inputmode="decimal" value="${esc(v(cyl?'Cylinders':'Curr'))}" placeholder="${cyl?'no. of cylinders':'reading'}" aria-label="Current reading">${cyl?`<br><small class="mut">stock log: ${fmt(tk)} taken</small>`:(()=>{const n=sum(D.stock.filter(x=>x.Type==='To flat'&&!x.Charged&&String(x.FlatID)===String(m.FlatID)&&String(x.Date).slice(0,7)===rm),x=>num(x.Cylinders)||0);return n?`<br><small style="color:var(--warn);font-weight:700">+ ${fmt(n)} cylinder${n>1?'s':''} taken – added to the bill</small>`:''})()}</td>
+  <td class="n" data-c="u"></td><td class="n" data-c="b"></td>
+  <td>${r.PhotoURL?`<a href="${esc(r.PhotoURL)}" target="_blank" rel="noopener">${/^data:/.test(r.PhotoURL)?`<img class="ph" src="${esc(r.PhotoURL)}" alt="meter">`:'View photo'}</a>`:''}</td>
+  <td>${m3Cell(m.FlatID,rm,r)}</td><td><input type="checkbox" data-k="ok"${ap?' checked':''} aria-label="Approved"></td><td><input data-k="Note" value="${esc(v('Note'))}" placeholder="note for this month" aria-label="MC note" style="min-width:150px"></td><td>${cyl?'':'<button class="btn s" data-nouse>No use</button>'}</td></tr>`}
+ h+=`</tbody></table></div><div class="row" style="margin-top:0;position:sticky;bottom:0;background:var(--bg);padding:12px 0;border-top:1px solid var(--line)"><button class="btn p" id="rs">Save readings</button><span class="mut" id="rmsg"></span></div>
+ <p class="mut">Leave “Previous” blank to take last month’s approved reading automatically; fill it only when a meter is replaced. Only ticked rows appear as bills.</p>`;
+ $('#mv').innerHTML=h;$('#mv').className='rdg z'+RZ;
+ for(const z of $$('[data-z]'))z.onclick=()=>{RZ=z.dataset.z;try{localStorage.setItem('lpgRz',RZ)}catch{}mReadings()};
+ const paint=tr=>{const id=tr.dataset.id,r=rd(rm,id)||{},e=edits[id]||{};const o0={...r,...e,Month:rm,FlatID:id,Status:'Approved'};if(recActive(id,rm))o0.Extra=extraFor(id,rm,o0);const b=bill(id,rm,o0);
+  tr.querySelector('[data-c=u]').innerHTML=!b||b.empty?'—':b.bad?'<b style="color:var(--red)">Lower than previous</b>':b.cyl?fmt(b.count)+' cyl':`${fmt3(b.units)} ${b.unit}`;
+  tr.querySelector('[data-c=b]').textContent=!b||b.empty?'—':'₹'+fmt(b.total)};
+ $$('#rt tbody tr').forEach(paint);
+ $('#rmo').onchange=e=>{if(/^\d{4}-\d{2}$/.test(e.target.value)){rm=e.target.value;edits={};mReadings()}};
+ $('#rt').oninput=e=>{const i=e.target.closest('[data-k]');if(!i)return;const tr=i.closest('tr'),id=tr.dataset.id;const ed=edits[id]||(edits[id]={});
+  if(i.dataset.k==='ok')ed.Status=i.checked?'Approved':'Pending';else if(i.dataset.k==='Note'){ed.Note=i.value.trim();return}else{ed[i.dataset.k]=i.value.trim();if(i.value.trim()!==''&&ed.Status===undefined){ed.Status='Approved';tr.querySelector('[data-k=ok]').checked=true}}paint(tr)};
+ $('#rt').onclick=e=>{const b=e.target.closest('[data-nouse]');if(!b)return;const tr=b.closest('tr'),id=tr.dataset.id,ed=edits[id]||(edits[id]={});const p=num((edits[id]?.Prev)??rd(rm,id)?.Prev)??prevReading(id,rm);ed.Curr=String(p);ed.Status='Approved';tr.querySelector('[data-k=Curr]').value=p;tr.querySelector('[data-k=ok]').checked=true;paint(tr)};
+ $('#tick').onclick=()=>{for(const tr of $$('#rt tbody tr')){const id=tr.dataset.id,r=rd(rm,id)||{},e=edits[id]||{},k=isCyl(mem(id))?'Cylinders':'Curr';if(String(e[k]??r[k]??'')!==''){(edits[id]||(edits[id]={})).Status='Approved';tr.querySelector('[data-k=ok]').checked=true}}};
+ $('#rs').onclick=async()=>{const rows=Object.entries(edits).map(([id,e])=>{const r=rd(rm,id);const o={Month:rm,FlatID:id,...e};if(!o.Status)o.Status=r?.Status||'Pending';return o}).filter(o=>{const m=mem(o.FlatID);const k=isCyl(m)?'Cylinders':'Curr';return String(o[k]??rd(rm,o.FlatID)?.[k]??'')!==''||rd(rm,o.FlatID)||o.Note});
+  if(!rows.length){toast('Nothing changed');return}
+  const bad=rows.find(o=>{const m=mem(o.FlatID);if(isCyl(m))return false;const c=num(o.Curr??rd(rm,o.FlatID)?.Curr),p=num(o.Prev)??prevReading(o.FlatID,rm);return c!=null&&c<p&&o.Status==='Approved'});
+  if(bad&&!mReadings.warned){mReadings.warned=1;$('#rmsg').textContent=`Flat ${mem(bad.FlatID).Flat}: reading is lower than previous. Press Save again to keep it.`;return}
+  mReadings.warned=0;$('#rs').disabled=true;$('#rmsg').textContent='Saving…';
+  for(const o of rows)if(recActive(o.FlatID,rm))o.Extra=extraFor(o.FlatID,rm,{...(rd(rm,o.FlatID)||{}),...o})||'';
+  try{await apiPost('saveReadings',{rows});edits={};toast(rows.length+' readings saved');await reload();await checkRecoveryDone(rm)}catch(err){$('#rmsg').textContent=err.message;$('#rs').disabled=false}};
+}
+let sm=null;
+function groupMsg(M,withList){const B=rateBasis(M),url=S('siteUrl')||location.href.split('#')[0];
+ const dues=active().map(m=>({m,out:ledger(m.FlatID).out})).filter(x=>due(x.out)).sort(nat2);
+ return [`*${S('assoc')}*`,`*LPG invoice – ${mName(inv(M))}* (${mName(M)} usage)`,'',B?`Rate: ₹${fmt(B.per)} per m³ (₹${fmt(B.pc)} per cylinder ÷ ${fmt(m3pc(M))} m³)`:'',`Please pay by *${fDate(dueDate(M))}*.`,'',
+  withList&&dues.length?'*To pay now (flat – amount):*\n'+dues.map(x=>`${x.m.Flat} – ₹${fmt(Math.round(x.out))}`).join('\n')+'\n':'',
+  `*Pay now:* open ${url} , find your flat and press *Pay now* – the amount is filled in.`,'*After paying, share the payment screenshot in this group.*'].filter(x=>x!=='' ).join('\n').replace(/\n\n+/g,'\n\n')}
+const nat2=(a,b)=>nat(a.m,b.m);
+function mSend(){
+ const ms=months();if(!sm)sm=ms[ms.length-1]||lastMonth();
+ const list=active().map(m=>({m,b:bill(m.FlatID,sm)})).filter(x=>x.b&&x.b.approved&&!x.b.empty);
+ const dues=active().map(m=>({m,out:ledger(m.FlatID).out})).filter(x=>due(x.out)).sort((a,b)=>b.out-a.out);
+ let h=`<div class="row sp"><h3 style="margin:0">Send bills · ${esc(invT(sm))} <small class="mut">(${esc(useT(sm))})</small></h3><input type="month" id="smo" value="${esc(sm)}" style="width:170px"></div>
+ <div class="card" style="margin:12px 0"><b style="font-size:17px">1 · One message to the LPG WhatsApp group</b><p class="mut" style="margin:4px 0 8px">The quickest way: one message with the month’s rate, the amount each flat has to pay and the app link. Each member opens the link, finds their flat and presses <b>Pay now</b>.</p>
+ <label class="row" style="align-items:center;gap:6px;margin-bottom:8px"><input type="checkbox" id="gl" checked style="width:22px"> List each flat’s amount</label>
+ <pre class="bill" id="gm" style="max-height:220px;overflow:auto"></pre>
+ <div class="row"><a class="btn wa" id="gs" target="_blank" rel="noopener">Share to WhatsApp group</a><button class="btn" id="gc" type="button">Copy message</button></div></div>
+ <p style="margin:16px 0 4px"><b style="font-size:17px">2 · Each flat’s own bill (optional)</b></p><p class="mut" style="margin-top:0">${list.filter(x=>x.b.row.SentAt).length} of ${list.length} sent. WhatsApp opens with the bill typed in — press send there.</p>
+ <table class="stack" id="st"><thead><tr><th>Flat</th><th>Send to</th><th class="n">This bill</th><th class="n">Payable</th><th>Sent</th><th></th></tr></thead><tbody>
+ ${list.map(({m,b})=>{const ph=billPhone(m),owner=m.OwnerPhone&&phone(m.OwnerPhone)!==phone(ph);return`<tr data-id="${esc(m.FlatID)}"><td><b>${esc(m.Flat)}</b></td><td>${esc(who(m))}<br><small class="mut">${esc(ph||'no number')}</small></td><td class="n">₹${fmt(b.total)}</td><td class="n">${(b.total+(prevBal(m.FlatID,sm)||0))<=0.5?'<span style="color:var(--ok)">Nil (advance)</span>':'<b>'+inr(b.total+(prevBal(m.FlatID,sm)||0))+'</b>'}</td><td>${b.row.SentAt?`<span class="pill ok">${esc(fDate(b.row.SentAt.slice(0,10)))}</span>`:'<span class="pill">Not yet</span>'}</td>
+ <td><div class="row" style="flex-wrap:nowrap"><a class="btn s wa" data-send href="${esc(wa(ph,billText(b)))}" target="_blank" rel="noopener">WhatsApp</a>${owner?`<a class="btn s" href="${esc(wa(m.OwnerPhone,billText(b)))}" target="_blank" rel="noopener" title="Copy to owner">Owner copy</a>`:''}</div></td></tr>`}).join('')}</tbody></table>
+ ${list.length?'':'<div class="empty">No approved bills for this month yet — approve readings first.</div>'}
+ <h3>Payment reminders</h3><p class="mut">${dues.length} flats with money pending, largest first.</p>
+ <table class="stack"><thead><tr><th>Flat</th><th>Name</th><th class="n">Pending</th><th></th></tr></thead><tbody>${dues.map(({m,out})=>`<tr><td><b>${esc(m.Flat)}</b></td><td>${esc(who(m))}<br><small class="mut">${esc([blk(m),m.Occupancy].filter(Boolean).join(' · '))}</small></td><td class="n" style="color:var(--red)"><b>${inr(out)}</b></td><td><div class="row" style="flex-wrap:nowrap"><a class="btn s wa" href="${esc(wa(billPhone(m),remindText(m,out)))}" target="_blank" rel="noopener">Remind</a><button class="btn s" data-pay="${esc(m.FlatID)}">Record payment</button>${m.OwnerPhone&&phone(m.OwnerPhone)!==phone(billPhone(m))?`<a class="btn s" href="${esc(wa(m.OwnerPhone,remindText(m,out)))}" target="_blank" rel="noopener">Owner</a>`:''}</div></td></tr>`).join('')}</tbody></table>`;
+ $('#mv').innerHTML=h;
+ $('#smo').onchange=e=>{if(/^\d{4}-\d{2}$/.test(e.target.value)){sm=e.target.value;mSend()}};
+ const gp=()=>{const t=groupMsg(sm,$('#gl').checked);$('#gm').textContent=t;$('#gs').href='https://wa.me/?text='+encodeURIComponent(t)};gp();$('#gl').onchange=gp;
+ $('#gc').onclick=async()=>{try{await navigator.clipboard.writeText($('#gm').textContent);toast('Copied – paste it in the LPG group')}catch{toast('Select the text and copy it')}};
+ for(const b of $$('[data-pay]'))b.onclick=()=>{payPre=b.dataset.pay;location.hash='mc/payments'};
+ $('#st').onclick=e=>{const a=e.target.closest('[data-send]');if(!a)return;const id=a.closest('tr').dataset.id;const r=rd(sm,id);if(r)r.SentAt=new Date().toISOString();apiPost('markSent',{month:sm,flatId:id}).catch(()=>{});setTimeout(mSend,400)};
+}
+let payPre='';
+function mPayments(){
+ const list=active();const recent=D.payments.slice().sort((a,b)=>a.Date<b.Date?1:-1).slice(0,80),tm=thisMonth();
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Record a payment</h3><form id="pf" class="grid2" style="align-items:end">
+ <label class="f">Flat<select name="flat" required><option value="">Choose</option>${list.map(m=>{const o=ledger(m.FlatID).out;return`<option value="${esc(m.FlatID)}">${esc(m.Flat)} – ${esc(who(m))}${due(o)?' · due '+inr(o):''}</option>`}).join('')}</select></label>
+ <label class="f">Amount ₹<input name="amt" inputmode="decimal" required></label><label class="f">Date<input type="date" name="date" value="${today()}" required></label>
+ <label class="f">Mode<select name="mode"><option>UPI</option><option>Cash</option><option>Bank transfer</option><option>Cheque</option></select></label>
+ <label class="f">Reference / UTR<input name="ref"></label><label class="f">Note<input name="note"></label>
+ <button class="btn p">Save payment</button></form>
+ <h3>Recent payments</h3><p class="mut" style="margin-top:0">Accounting rule: a payment dated this month can be deleted if it was a mistake. Older payments are never deleted – use <b>Edit</b>; the old figures and the reason are kept in the note (audit trail).</p>
+ <div class="scroll"><table class="acct" id="pt"><thead><tr><th>Receipt</th><th>Date</th><th>Flat</th><th class="n">Amount</th><th>Mode</th><th>Ref / note</th><th></th></tr></thead><tbody>
+ ${recent.map(p=>`<tr data-id="${esc(p.ID)}"><td><small>${esc(p.ReceiptNo||'')}</small></td><td>${esc(fDate(p.Date))}</td><td><b>${esc(mem(p.FlatID)?.Flat||p.FlatID)}</b></td><td class="n">${inr(num(p.Amount))}</td><td>${esc(p.Mode||'')}</td><td>${esc([p.Ref,p.Note].filter(Boolean).join(' · '))}</td><td><div class="row" style="flex-wrap:nowrap"><button class="btn s" data-ed>Edit</button>${String(p.Date).slice(0,7)===tm&&p.EnteredBy!=='Import'?'<button class="btn s" data-del>Delete</button>':''}</div></td></tr>`).join('')}</tbody></table></div>`;
+ const f=$('#pf');f.flat.onchange=()=>{const o=ledger(f.flat.value).out;f.amt.value=due(o)?Math.round(o):''};
+ if(payPre&&mem(payPre)){f.flat.value=payPre;f.flat.onchange();payPre='';f.amt.focus()}
+ f.onsubmit=async e=>{e.preventDefault();const amt=num(f.amt.value);if(!amt){toast('Enter an amount');return}
+  try{await apiPost('addPayment',{row:{Date:f.date.value,FlatID:f.flat.value,Amount:amt,Mode:f.mode.value,Ref:f.ref.value.trim(),Note:f.note.value.trim(),EnteredBy:'MC'}});toast('Payment saved for flat '+mem(f.flat.value).Flat);await reload()}catch(err){toast(err.message)}};
+ $('#pt').onclick=async e=>{const tr=e.target.closest('tr[data-id]');if(!tr)return;const p=D.payments.find(x=>String(x.ID)===tr.dataset.id);if(!p)return;
+  const d=e.target.closest('[data-del]');
+  if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='Tap again';return}try{await apiPost('deletePayment',{id:p.ID});toast('Payment deleted');await reload()}catch(err){toast(err.message)}return}
+  if(e.target.closest('[data-ed]')){if(tr.nextElementSibling?.classList.contains('edrow'))return;
+   tr.insertAdjacentHTML('afterend',`<tr class="edrow"><td colspan="7"><form class="grid2" style="align-items:end;padding:8px 0"><label class="f">Date<input type="date" name="date" value="${esc(String(p.Date).slice(0,10))}" required></label><label class="f">Amount ₹<input name="amt" inputmode="decimal" value="${esc(p.Amount)}" required></label>
+   <label class="f">Mode<select name="mode">${['UPI','Cash','Bank transfer','Cheque','Adjustment','Settled by MC'].map(o=>`<option${o===p.Mode?' selected':''}>${o}</option>`).join('')}</select></label><label class="f">Reference / UTR<input name="ref" value="${esc(p.Ref||'')}"></label>
+   <label class="f">Reason for the change (required)<input name="why" required></label><div class="row"><button class="btn p">Save change</button><button class="btn" type="button" data-x>Cancel</button></div></form></td></tr>`);
+   const er=tr.nextElementSibling,g=er.querySelector('form');er.querySelector('[data-x]').onclick=()=>er.remove();
+   g.onsubmit=async ev=>{ev.preventDefault();const amt=num(g.amt.value);if(amt==null){toast('Enter the amount');return}if(!g.why.value.trim()){toast('Write the reason');return}
+    const was=`Edited ${fDate(today())}: was ₹${fmt(num(p.Amount))} on ${fDate(String(p.Date).slice(0,10))}${p.Mode!==g.mode.value?' ('+p.Mode+')':''} – ${g.why.value.trim()}`;
+    try{await apiPost('updatePayment',{id:p.ID,row:{Date:g.date.value,Amount:amt,Mode:g.mode.value,Ref:g.ref.value.trim(),Note:[p.Note,was].filter(Boolean).join(' | ')}});toast('Payment updated');await reload()}catch(err){toast(err.message)}}}};
+}
+function mPurchases(){
+ const ms=[...new Set(D.purchases.map(p=>p.Month))].sort().reverse(),pm=lastMonth(),M3=num(S('m3PerCyl'))||5.5,rs=v=>'₹'+fmt(v);
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Add an LPG purchase bill</h3><p class="mut" style="margin-top:0">Enter each delivery. If LPG is bought more than once in a month, add each bill – the month shows all of them and the rate uses their total. m³ in one cylinder (<b>${fmt(M3)}</b>) is set only in MC → Settings.</p>
+ <form id="uf" class="grid2" style="align-items:end">
+ <label class="f">Purchase date<input type="date" name="date" value="${today()}" required></label><label class="f">For usage month<input type="month" name="month" value="${pm}" required></label>
+ <label class="f">Cylinders<input name="cyl" inputmode="numeric" required></label><label class="f">Bill amount ₹<input name="amt" inputmode="decimal" required></label>
+ <label class="f">Unloading charge ₹<input name="unl" inputmode="decimal" placeholder="0"></label>
+ <label class="f">Full cylinders in store before unloading (count – required)<input name="cnt" inputmode="numeric" required placeholder="stock log says ${esc(fmt(stockLog().now))}"></label>
+ <label class="f">Bill no.<input name="no"></label><label class="f">Notes<input name="note" placeholder="optional"></label>
+ <div><p class="mut" id="ufp" style="margin:0 0 8px"></p><button class="btn p">Save purchase</button></div></form>
+ <h3>Purchases by month</h3><div class="scroll"><table class="acct" id="ut"><thead><tr><th>Date</th><th>Bill no. / notes</th><th class="n">Cylinders</th><th class="n">Bill amount</th><th class="n">Price / cyl.</th><th class="n">Unloading</th><th class="n">Total cost</th><th></th></tr></thead>
+ ${ms.map(M=>{const ps=D.purchases.filter(p=>p.Month===M).sort((a,b)=>a.Date<b.Date?-1:1),c=sum(ps,p=>num(p.Cylinders)),a=sum(ps,p=>num(p.Amount)),u=sum(ps,p=>num(p.Unloading)),m3=m3pc(M);
+  return `<tbody><tr class="mh"><th colspan="8">${esc(mName(M))} · ${ps.length} purchase${ps.length>1?'s':''}</th></tr>${ps.map(p=>`<tr data-id="${esc(p.ID)}"><td>${esc(fDate(p.Date))}</td><td>${esc([p.BillNo&&'Bill '+p.BillNo,p.Note].filter(Boolean).join(' · '))}</td><td class="n">${fmt(num(p.Cylinders))}</td><td class="n">${rs(num(p.Amount))}</td><td class="n">${rs(num(p.Cylinders)?num(p.Amount)/num(p.Cylinders):0)}</td><td class="n">${rs(num(p.Unloading)||0)}</td><td class="n">${rs((num(p.Amount)||0)+(num(p.Unloading)||0))}</td><td>${apprCell(p,'Purchases')}${String(p.Date).slice(0,7)===thisMonth()&&p.EnteredBy!=='Import'?'<button class="btn s" data-del>Delete</button>':''}</td></tr>`).join('')}
+  <tr class="mt"><td colspan="2"><b>Month total</b> · ${rs(c?(a+u)/c:0)} per cylinder ÷ ${fmt(m3)} m³ = <b>${rs(c?(a+u)/c/m3:0)} per m³</b></td><td class="n"><b>${fmt(c)}</b></td><td class="n"><b>${rs(a)}</b></td><td class="n">${rs(c?a/c:0)}</td><td class="n"><b>${rs(u)}</b></td><td class="n"><b>${rs(a+u)}</b></td><td></td></tr></tbody>`}).join('')}</table></div>
+ <h3>Fix a month’s rate (only if needed)</h3><p class="mut">Normally the rate comes from the purchases above. Use this only to set a different cost per cylinder for a month.</p>
+ <form id="of" class="grid2" style="align-items:end"><label class="f">Usage month<input type="month" name="month" value="${pm}" required></label><label class="f">Cost per cylinder ₹<input name="cost" inputmode="decimal" placeholder="${esc(fmt(cylPrice(pm)))} now"></label><p class="mut" id="ofp" style="margin:0 0 10px"></p>
+ <div class="row"><button class="btn p">Fix rate</button><button class="btn" type="button" id="oc">Remove fixed rate</button></div></form>`;
+ const f=$('#uf');const pv=()=>{const c=num(f.cyl.value),t=(num(f.amt.value)||0)+(num(f.unl.value)||0),k=num(f.cnt.value),L=stockLog();$('#ufp').innerHTML=(c&&t?`₹${fmt(t/c)} per cylinder ÷ ${fmt(M3)} m³ = <b>₹${fmt(t/c/M3)} per m³</b><br>`:'')+(k!=null?`Stock: ${fmt(k)} counted${L.started&&k!==L.now?` <span style="color:var(--red)">(${k>L.now?'+':'−'}${fmt(Math.abs(k-L.now))} vs log ${fmt(L.now)})</span>`:''}${c?` + ${fmt(c)} delivered = <b>${fmt(k+c)}</b> in store`:''}`:'')};f.oninput=pv;
+ f.onsubmit=async e=>{e.preventDefault();const c=num(f.cyl.value),k=cylKg();if(!c||!num(f.amt.value)){toast('Enter cylinders and amount');return}const cnt=num(f.cnt.value);if(cnt==null||cnt<0){toast('Count the full cylinders in the store before unloading');return}
+  try{await apiPost('addPurchase',{row:{Date:f.date.value,Month:f.month.value,Supplier:'',BillNo:f.no.value.trim(),Cylinders:c,KgPerCyl:k,TotalKg:r2(c*k),Amount:num(f.amt.value),Note:f.note.value.trim(),Unloading:num(f.unl.value)??'',M3PerCyl:M3},stock:{Date:f.date.value,Type:'Count',Cylinders:cnt,FlatID:'',TakenBy:'',Note:'Counted at delivery'+(f.no.value.trim()?' · bill '+f.no.value.trim():''),EnteredBy:'MC'}});toast('Purchase and stock count saved');await reload()}catch(err){toast(err.message)}};
+ $('#ut').addEventListener('click',approveClick);
+ $('#ut').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}try{await apiPost('deletePurchase',{id:b.closest('tr').dataset.id});await reload()}catch(err){toast(err.message)}};
+ const o=$('#of');const prv=()=>{const c=num(o.cost.value),m3=m3pc(o.month.value);$('#ofp').textContent=c?`÷ ${fmt(m3)} m³ = ₹${fmt(c/m3)} per m³`:''};o.cost.oninput=prv;
+ o.onsubmit=async e=>{e.preventDefault();const c=num(o.cost.value),m3=m3pc(o.month.value);if(!c){toast('Enter the cost per cylinder');return}try{await apiPost('setRate',{row:{Month:o.month.value,RatePerKg:'',CylinderPrice:r2(c),Factor:r2(cylKg()/m3*1e6)/1e6,Note:'Fixed by MC',RatePerM3:c/m3}});toast('Rate fixed for '+mName(o.month.value));await reload()}catch(err){toast(err.message)}};
+ $('#oc').onclick=async()=>{try{await apiPost('setRate',{row:{Month:o.month.value,clear:true}});toast('Fixed rate removed');await reload()}catch(err){toast(err.message)}};
+}
+let MD=null;
+const MCOLS=[['Flat','Flat no.'],['Type','Type',['Meter','Cylinder']],['MeterNo','Meter no.'],['Owner','Owner'],['OwnerPhone','Owner WhatsApp'],['Occupancy','Occupancy',['Owner living','Tenant','Owner abroad / away','Vacant','Staff']],['Occupant','Tenant'],['OccupantPhone','Tenant WhatsApp'],['BillTo','Send bill to',['Owner','Occupant']],['OpeningReading','Opening reading'],['OpeningBalance','Opening balance ₹'],['Active','Active',['Yes','No']],['Notes','Notes']];
+// Phone list given by the MC on 1 Dec 2026 ("LPG Apt. No. Name Phone.xlsx"): [flat, name, O = owner / T = tenant, WhatsApp]
+const PHONE_LIST_1DEC=[["101","Pramod Soman","T","+91 99203 22711"],["102","Joe John","O",""],["104","Leena Chandy","T","+91 90614 62922"],["202","Reena Rahman","O","+91 62386 11774"],["203","Surendranath K.","O","+91 99954 87557"],["204","Gayathri Ajeesh","O","+91 88930 34836"],["301","Safala Fathima","T",""],["401","Claudia Jacob","O",""],["402","Flavia","O",""],["403","Sebastian P. C.","O","+91 98193 38472"],["502","Jojo Paul","T","+91 98472 75922"],["503","Nithin","T","+91 91887 51326"],["504","Saabu","T","+91 94474 58631"],["601","Deena Jain","O","+91 94959 88858"],["602","Bindu George","O","+91 97787 83243"],["603","Varghese John","O","+91 99955 25485"],["604","Sirajudheen","T",""],["701","Nameeta Benny","O",""],["702","Vinod Varghese","O",""],["704","Vikas Soni","T",""],["801","Mini James","T","+91 97697 59125"],["803","Anitha Davasia","O",""],["804","Prasanth","T",""],["901","Eapens","O","+91 81044 23213"],["903","Binoy John","O","+91 97443 05856"],["904","Sobha Balakrishnan","O","+91 75618 78714"],["1001","Leons Puthur","O",""],["1002","Catherine Joy","O",""],["1003","Jomon Thomas","O","+91 95443 31225"],["1004","Suhasini Devi","T",""],["1101","Chris Cheriyan","O",""],["1103","Sasikumar S.","O","+91 98244 45225"],["1104","Johnson Paulose","O",""],["1201","Shanif P. M.","O","+91 90728 44884"],["1202","Jacob Joseph Thariyan","O","+91 98956 44811"],["1203","Sujith Achuthan","O",""],["1204","Raghuprasad Varma","O",""],["1301","VKA Kareem (Mrs.)","O","+91 98951 21582"],["1302","Sunita Warrier","O","+91 62828 95734"],["1303","George Manakkal","O",""],["1304","Sudhakarans","O","+91 90617 01962"],["1401","George Toolan","O",""],["1501","Jayas M. P.","O",""],["1502","Sunitha Urumbath","O",""],["1503","Muhammad Navaz","T","+91 95673 39090"],["1504","Sajin Raj","T","+91 97428 03408"],["902","Nanda Gopan","O","+91 95261 58999"],["1402","Gopinath Mohan","O","+91 81290 13203"]];
+function phoneListChanges(list){const ch=[];for(const [f,name,ot,ph] of PHONE_LIST_1DEC){const m=list.find(x=>String(x.Flat)===f);if(!m)continue;const n={...m};
+  if(ot==='T'){if(n.Owner===name)n.Owner='';n.Occupancy='Tenant';n.Occupant=name;n.BillTo='Occupant';if(ph)n.OccupantPhone=ph}else{n.Owner=name;if(/^tenant$/i.test(n.Occupancy||''))n.Occupancy='Owner living',n.Occupant='',n.BillTo='Owner';if(ph)n.OwnerPhone=ph}
+  const diff=['Owner','OwnerPhone','Occupancy','Occupant','OccupantPhone','BillTo'].filter(k=>String(n[k]||'')!==String(m[k]||''));if(diff.length)ch.push({m,n,diff})}
+ const sh=list.find(x=>x.FlatID==='Sherina'),own=list.find(x=>x.Flat==='1201');const p1201=(PHONE_LIST_1DEC.find(x=>x[0]==='1201')||[])[3];if(sh&&p1201&&sh.OwnerPhone!==p1201)ch.push({m:sh,n:{...sh,OwnerPhone:p1201},diff:['OwnerPhone']});
+ return ch}
+function mMembers(){
+ if(!MD)MD=D.members.map(m=>({...m})).sort(nat);
+ const plc=phoneListChanges(MD);
+ $('#mv').innerHTML=`${plc.length?`<div class="note" style="border-left-color:var(--warn)"><b>Phone list of 1 Dec 2026: ${plc.length} flats to update</b> (WhatsApp numbers, tenants, names).<details style="margin-top:6px"><summary>See the changes</summary><div class="scroll"><table class="acct"><thead><tr><th>Flat</th><th>Field</th><th>Now</th><th>New</th></tr></thead><tbody>${plc.flatMap(c=>c.diff.map(k=>`<tr><td><b>${esc(c.m.Flat)}</b></td><td>${esc(({Occupant:'Tenant',OccupantPhone:'Tenant WhatsApp',OwnerPhone:'Owner WhatsApp',BillTo:'Send bill to'})[k]||k)}</td><td>${esc(c.m[k]||'—')}</td><td><b>${esc(c.n[k]||'—')}</b></td></tr>`)).join('')}</tbody></table></div></details><div class="row" style="margin-top:8px"><button class="btn p" id="plA">Apply to the table</button><span class="mut">Then check and press <b>Save members</b>.</span></div></div>`:''}<div class="row sp"><div><h3 style="margin:0">Members (${MD.length})</h3><p class="mut" style="margin:0">To add a flat, use <b>Add flat</b>; to edit, change the row and save. Flats are never deleted: when someone stops LPG, set <b>Active</b> to <b>No</b> – the history stays. Opening reading / balance are used only before a flat’s first bill here. For tenants, choose who gets the bill; the owner can get a copy.</p></div><div class="row"><button class="btn" id="ma">Add flat</button><button class="btn p" id="ms">Save members</button></div></div>
+ <div class="scroll" style="margin-top:12px"><table id="mt"><thead><tr>${MCOLS.map(c=>`<th>${c[1]}</th>`).join('')}<th></th></tr></thead><tbody>
+ ${MD.map((m,i)=>`<tr data-i="${i}">${MCOLS.map(([k,,opts])=>`<td>${opts?`<select data-k="${k}">${opts.map(o=>`<option value="${o}"${String(m[k]||opts[0])===o?' selected':''}>${o==='Occupant'?'Tenant':o}</option>`).join('')}</select>`:`<input data-k="${k}" value="${esc(m[k]??'')}"${/Phone|Reading|Balance/.test(k)?' inputmode="decimal"':''}>`}</td>`).join('')}<td>${m.FlatID?'':'<button class="btn s" data-del>Cancel</button>'}</td></tr>`).join('')}</tbody></table></div>
+ <p class="mut">Tip: you can also paste rows straight into the <b>Members</b> sheet in Google Sheets.</p>`;
+ $('#plA')&&($('#plA').onclick=()=>{for(const c of plc)Object.assign(c.m,c.n);mMembers();toast(plc.length+' flats updated in the table – press Save members')});
+ $('#ma').onclick=()=>{MD.push({Type:'Meter',Occupancy:'Owner living',BillTo:'Owner',Active:'Yes'});mMembers();$$('#mt [data-k=Flat]').pop()?.focus()};
+ $('#mt').oninput=$('#mt').onchange=e=>{const i=e.target.closest('[data-k]');if(!i)return;const tr=i.closest('tr'),m=MD[+tr.dataset.i];m[i.dataset.k]=i.value;
+  if(i.dataset.k==='BillTo'&&e.type==='change')m._btSet=1;
+  if(i.dataset.k==='Occupant'&&!m._btSet){const t=i.value.trim()!=='';m.BillTo=t?'Occupant':'Owner';tr.querySelector('[data-k=BillTo]').value=m.BillTo;if(t&&/^(Owner living|Vacant|)$/.test(m.Occupancy||'')){m.Occupancy='Tenant';tr.querySelector('[data-k=Occupancy]').value='Tenant'}}};
+ $('#mt').onclick=e=>{const b=e.target.closest('[data-del]');if(!b)return;if(MD[+b.closest('tr').dataset.i].FlatID)return;MD.splice(+b.closest('tr').dataset.i,1);mMembers()};
+ $('#ms').onclick=async()=>{const seen=new Set(),ids=new Set(MD.map(m=>m.FlatID).filter(Boolean));const list=[];
+  for(const m of MD){const flat=String(m.Flat||'').trim();if(!flat)continue;if(seen.has(flat.toLowerCase())){toast('Flat '+flat+' is listed twice');return}seen.add(flat.toLowerCase());
+   let id=m.FlatID;if(!id){id=flat.replace(/[^\w-]/g,'');while(!id||ids.has(id))id=(id||'F')+'x';ids.add(id)}
+   const o={FlatID:id};for(const [k,,opts] of MCOLS)o[k]=String(m[k]??(opts?opts[0]:'')).trim();delete o._btSet;list.push(o)}
+  try{await apiPost('saveMembers',{list});MD=null;toast('Members saved');await reload()}catch(err){toast(err.message)}};
+}
+function mSettings(){
+ const F=[['assoc','Association name'],['addr','Address line'],['m3PerCyl','m³ in one cylinder – the only place to change it (used for new purchases; past bills keep their value)'],['cylKg','kg in one cylinder'],['dueDay','Pay by (day of the next month)'],['upi','UPI ID'],['upiName','UPI payee name'],['caretaker','Caretaker WhatsApp number'],['groupLink','LPG WhatsApp group invite link (optional)'],['email','Association email'],['siteUrl','This page’s web address (for links in bills)'],['openingCash','Opening cash in hand ₹ (first day of the cash book)'],['openingBank','Opening bank balance ₹ (same day)'],['bankName','Association bank account (bank, branch, last 4 digits)'],['cashStart','Cash book starts from invoice month (opening cash = cash on the 1st of that month)'],['mcPin','New MC PIN (leave blank to keep)']];
+ $('#mv').innerHTML=`<p class="mut" style="margin-top:0">The association does not make a profit: bills are only the cost of gas (cylinder bill + unloading). The WhatsApp bill message is fixed – nothing to set up.</p><form id="gf"><div class="grid2">${F.map(([k,l])=>`<label class="f">${l}<input name="${k}" value="${k==='mcPin'?'':k==='cashStart'&&CS()?esc(inv(CS())):esc(S(k)??'')}"${k==='mcPin'?' type="password" autocomplete="new-password"':k==='cashStart'?' type="month"':''}></label>`).join('')}</div>
+ <div class="row" style="margin-top:12px"><button class="btn p">Save settings</button></div></form>`;
+ $('#gf').onsubmit=async e=>{e.preventDefault();const s=Object.fromEntries(new FormData(e.target));for(const k in s)s[k]=String(s[k]).trim();if(/^\d{4}-\d{2}$/.test(s.cashStart||''))s.cashStart=prevKey(s.cashStart);if(s.m3PerCyl&&!(num(s.m3PerCyl)>0)){toast('m³ in one cylinder must be a number, e.g. 5.5');return}
+  try{await apiPost('saveSettings',{settings:s});if(s.mcPin){PIN=s.mcPin;try{localStorage.setItem('lpgPin',PIN)}catch{}}toast('Settings saved');await reload()}catch(err){toast(err.message)}};
+}
+
+function csv(rows){if(!rows.length)return '';const cols=[...new Set(rows.flatMap(r=>Object.keys(r)))];const q=v=>{v=v==null?'':String(v);return /[",\n\r]/.test(v)||/^\s|\s$/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};return [cols.map(q).join(','),...rows.map(r=>cols.map(c=>q(r[c])).join(','))].join('\r\n')}
+function saveCsv(name,rows){if(!rows.length){toast('Nothing to export');return}const blob=new Blob(['\ufeff'+csv(rows)],{type:'text/csv;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);toast('Downloaded '+name)}
+function billRows(from,to){const out=[];for(const M of months().filter(M=>(!from||M>=from)&&(!to||M<=to))){for(const m of D.members.slice().sort(nat)){const b=bill(m.FlatID,M);if(!b||b.empty)continue;const pb=prevBal(m.FlatID,M);
+ out.push({Month:M,Flat:m.Flat,Name:who(m),Owner:m.Owner||'',Occupancy:m.Occupancy||'',Type:b.cyl?'Cylinder':'Meter',Previous:b.cyl?'':b.prev,Current:b.cyl?'':b.curr,Units:b.cyl?'':b.units,Unit:b.cyl?'':b.unit,Cylinders:b.cyl?b.count:'',Kg:b.kg,RatePerM3:b.cyl?'':r2(b.perM3),CylinderPrice:b.cyl?b.price:'',GasCharge:b.gas,ServiceCharge:b.fixed,BillTotal:b.total,PreviousBalance:pb??'',Payable:pb==null?'':Math.round(b.total+pb),Status:b.approved?'Approved':'Pending',SentAt:b.row.SentAt||''})}}return out}
+
+/* ======== Accounts: approvals, expenses, cash & bank, deposits, month close, safety, audit, ageing, annual report ======== */
+const pendingApprovals=()=>[...D.purchases.map(p=>({...p,_s:'Purchases'})),...D.expenses.filter(e=>!CONTRA.includes(e.Head)).map(e=>({...e,_s:'Expenses'}))].filter(x=>!x.ApprovedBy&&x.EnteredBy!=='Import');
+const apprCell=(x,sheet)=>x.ApprovedBy?`<small class="mut">✓ ${esc(x.ApprovedBy)}</small> `:x.EnteredBy==='Import'?'':`<small style="color:var(--warn)">by ${esc(x.EnteredBy||'MC')}</small> <button class="btn s" data-appr="${esc(x.ID)}" data-sheet="${sheet}">Approve</button> `;
+async function approveClick(e){const b=e.target.closest('[data-appr]');if(!b)return;e.stopImmediatePropagation();if(!BY){toast('Type your name at the top of the MC desk first');$('#byn')?.focus();return}
+ try{await apiPost('approve',{sheet:b.dataset.sheet,id:b.dataset.appr});toast('Approved by '+BY);await reload()}catch(err){toast(err.message)}}
+const EXP_HEADS=['Repairs & maintenance','Meter / regulator / hose','Transport','Bank charges','Safety & inspection','Printing & stationery','Other',...CONTRA];
+function mExpenses(){const tm=thisMonth(),list=D.expenses.slice().sort((a,b)=>a.Date<b.Date?1:-1);
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Expenses (other than LPG purchase)</h3><p class="mut" style="margin-top:0">Every rupee paid out needs an entry here so the closing cash is right. Each gets a voucher number; a second MC member approves it. Use <b>Contra</b> when cash is paid into the bank or withdrawn.</p>
+ <form id="ef" class="grid2" style="align-items:end"><label class="f">Date<input type="date" name="date" value="${today()}" required></label>
+ <label class="f">Head<select name="head">${EXP_HEADS.map(h=>`<option>${h}</option>`).join('')}</select></label>
+ <label class="f">Details<input name="det" placeholder="what was paid for" required></label><label class="f">Amount ₹<input name="amt" inputmode="decimal" required></label>
+ <label class="f">Paid from<select name="acct"><option>Cash</option><option>Bank</option></select></label><label class="f">Note<input name="note"></label>
+ <button class="btn p">Save expense</button></form>
+ <h3>Entries</h3><div class="scroll"><table class="acct" id="et"><thead><tr><th>Voucher</th><th>Date</th><th>Head</th><th>Details</th><th class="n">Amount</th><th>From</th><th>Approval</th></tr></thead><tbody>
+ ${list.map(e=>`<tr data-id="${esc(e.ID)}"><td><small>${esc(e.VoucherNo||'')}</small></td><td>${esc(fDate(e.Date))}</td><td>${esc(e.Head)}</td><td>${esc(e.Details||'')}${e.Note?`<br><small class="mut">${esc(e.Note)}</small>`:''}</td><td class="n">₹${f2(num(e.Amount))}</td><td>${esc(e.Account||'')}</td><td>${CONTRA.includes(e.Head)?'':apprCell(e,'Expenses')}${String(e.Date).slice(0,7)===tm?'<button class="btn s" data-del>Delete</button>':''}</td></tr>`).join('')||'<tr><td colspan="7" class="mut">No expenses recorded yet.</td></tr>'}</tbody></table></div>`;
+ const f=$('#ef');f.head.onchange=()=>{if(f.head.value===CONTRA[0])f.acct.value='Cash';if(f.head.value===CONTRA[1])f.acct.value='Bank'};
+ f.onsubmit=async e=>{e.preventDefault();const a=num(f.amt.value);if(!(a>0)){toast('Enter the amount');return}
+  try{await apiPost('addExpense',{row:{Date:f.date.value,Head:f.head.value,Details:f.det.value.trim(),Amount:a,Account:f.acct.value,Note:f.note.value.trim()}});toast('Expense saved');await reload()}catch(err){toast(err.message)}};
+ $('#et').addEventListener('click',approveClick);
+ $('#et').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}try{await apiPost('deleteExpense',{id:b.closest('tr').dataset.id});toast('Deleted');await reload()}catch(err){toast(err.message)}};
+}
+const DEP_TYPES=[...DEP_IN,...DEP_OUT];
+function depositTotals(){const t=x=>sum(D.deposits.filter(d=>d.Type===x),d=>num(d.Amount)||0);return{member:r2(t('Member deposit received')-t('Member deposit refunded')),agency:r2(t('Agency deposit paid')-t('Agency deposit refunded'))}}
+function mCash(){const ms=months(),cur=ms[ms.length-1]||lastMonth(),cs=CS(),rows=[];if(cs)for(let k=cs;k<=cur;k=nextKey(k)){const c=cashFor(k);if(c)rows.push(c)}
+ const rec=Object.fromEntries(D.bankrec.map(r=>[r.Month,r])),dt=depositTotals(),closed=S('closedThrough')||'';
+ const canClose=[];for(let k=cs||cur;inv(k)<thisMonth();k=nextKey(k)){if(!closed||inv(k)>closed)canClose.push(inv(k));if(canClose.length>14)break}
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Cash book · cash in hand and bank</h3>${cs?'':'<div class="note">Set the opening cash and bank balance and the first invoice month in MC → Settings.</div>'}${S('bankName')?`<p class="mut" style="margin-top:0">Bank account: <b>${esc(S('bankName'))}</b></p>`:''}
+ <div class="scroll"><table class="acct"><thead><tr><th>Invoice</th><th class="n">Cash open</th><th class="n">In</th><th class="n">Out</th><th class="n">Cash close</th><th class="n">Bank open</th><th class="n">In</th><th class="n">Out</th><th class="n">Bank close</th><th class="n">Bank statement</th><th class="n">Difference</th></tr></thead><tbody>
+ ${rows.slice().reverse().map(c=>{const m=inv(c.M),b=rec[m],st=b?num(b.StatementBalance):null,df=st==null?null:r2(st-c.bank.close);return`<tr><td><b>${esc(mName(m))}</b>${closed&&m<=closed?' <span class="pill">closed</span>':''}</td><td class="n">₹${f2(c.cash.open)}</td><td class="n">${f2(c.cash.in)}</td><td class="n">${f2(c.cash.out)}</td><td class="n"><b>₹${f2(c.cash.close)}</b></td><td class="n">₹${f2(c.bank.open)}</td><td class="n">${f2(c.bank.in)}</td><td class="n">${f2(c.bank.out)}</td><td class="n"><b>₹${f2(c.bank.close)}</b></td><td class="n">${st==null?'<span class="mut">—</span>':'₹'+f2(st)}</td><td class="n"${df?' style="color:var(--red);font-weight:700"':''}>${df==null?'':df?'₹'+f2(df):'✓'}</td></tr>`}).join('')}</tbody></table></div>
+ <h3>Bank reconciliation</h3><p class="mut" style="margin-top:0">Each month, type the closing balance on the bank statement (or passbook). A difference means an entry is missing here or a bank charge is not recorded.</p>
+ <form id="bf" class="grid2" style="align-items:end"><label class="f">Invoice month<select name="m">${rows.slice().reverse().map(c=>`<option value="${inv(c.M)}">${esc(mName(inv(c.M)))} · book ₹${f2(c.bank.close)}</option>`).join('')}</select></label><label class="f">Statement closing balance ₹<input name="st" inputmode="decimal" required></label><label class="f">Note<input name="note"></label><button class="btn p">Save</button></form>
+ <h3>Deposits</h3><div class="figs" style="margin-bottom:10px"><div class="fig"><span>Member deposits held (we owe)</span><b>₹${f2(dt.member)}</b></div><div class="fig"><span>Cylinder deposit with the agency (we own)</span><b>₹${f2(dt.agency)}</b></div></div>
+ <form id="df" class="grid2" style="align-items:end"><label class="f">Date<input type="date" name="date" value="${today()}" required></label><label class="f">Type<select name="type">${DEP_TYPES.map(t=>`<option>${t}</option>`).join('')}</select></label>
+ <label class="f">Flat (member deposits)<select name="flat"><option value="">—</option>${D.members.slice().sort(nat).map(m=>`<option value="${esc(m.FlatID)}">${esc(m.Flat)} – ${esc(who(m))}</option>`).join('')}</select></label><label class="f">Amount ₹<input name="amt" inputmode="decimal" required></label>
+ <label class="f">Account<select name="acct"><option>Cash</option><option>Bank</option></select></label><label class="f">Reference<input name="ref"></label><button class="btn p">Save deposit</button></form>
+ ${D.deposits.length?`<div class="scroll" style="margin-top:8px"><table class="acct"><thead><tr><th>Date</th><th>Type</th><th>Flat / party</th><th class="n">Amount</th><th>Account</th><th>Ref</th></tr></thead><tbody>${D.deposits.slice().reverse().map(x=>`<tr><td>${esc(fDate(x.Date))}</td><td>${esc(x.Type)}</td><td>${esc(x.FlatID?mem(x.FlatID)?.Flat||x.FlatID:x.Party||'')}</td><td class="n">₹${f2(num(x.Amount))}</td><td>${esc(x.Account||'')}</td><td>${esc(x.Ref||'')}</td></tr>`).join('')}</tbody></table></div>`:''}
+ <h3>Close a month</h3><p class="mut" style="margin-top:0">When an invoice month is checked (bills sent, payments recorded, bank reconciled), close it. After that nothing dated in it can be added, changed or deleted – corrections go into an open month. ${closed?`Closed up to <b>${esc(mName(closed))}</b>.`:'No month closed yet.'}</p>
+ ${canClose.length?`<div class="row"><select id="cm" style="width:auto">${canClose.map(m=>`<option value="${m}">${esc(mName(m))}</option>`).join('')}</select><button class="btn" id="cmb">Close month</button></div>`:''}`;
+ $('#bf')&&($('#bf').onsubmit=async e=>{e.preventDefault();const f=e.target,st=num(f.st.value);if(st==null){toast('Enter the statement balance');return}const c=rows.find(c=>inv(c.M)===f.m.value);
+  try{await apiPost('setBankRec',{row:{Month:f.m.value,StatementBalance:st,BookBalance:c?c.bank.close:'',Difference:c?r2(st-c.bank.close):'',Note:f.note.value.trim()}});toast('Saved');await reload()}catch(err){toast(err.message)}});
+ $('#df').onsubmit=async e=>{e.preventDefault();const f=e.target,a=num(f.amt.value);if(!(a>0)){toast('Enter the amount');return}
+  try{await apiPost('addDeposit',{row:{Date:f.date.value,Type:f.type.value,FlatID:f.flat.value,Party:/Agency/.test(f.type.value)?'LPG agency':'',Amount:a,Account:f.acct.value,Ref:f.ref.value.trim()}});toast('Deposit saved');await reload()}catch(err){toast(err.message)}};
+ $('#cmb')&&($('#cmb').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to close '+mName($('#cm').value);return}try{await apiPost('closeMonth',{month:$('#cm').value});toast('Month closed');await reload()}catch(err){toast(err.message)}});
+}
+const SAFE=['LPG bank leak test','Fire extinguisher check','Agency / PESO inspection','Hose & regulator check','Other'];
+function safetyRows(){const last={};for(const x of D.safety.slice().sort((a,b)=>a.Date<b.Date?-1:1))last[x.Check]=x;return Object.values(last)}
+function mSafety(){const list=D.safety.slice().sort((a,b)=>a.Date<b.Date?1:-1);
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Safety checks</h3><p class="mut" style="margin-top:0">Record every check of the LPG bank. Members see the latest check of each kind and when the next is due.</p>
+ <form id="sf2" class="grid2" style="align-items:end"><label class="f">Date<input type="date" name="date" value="${today()}" required></label><label class="f">Check<select name="chk">${SAFE.map(c=>`<option>${c}</option>`).join('')}</select></label>
+ <label class="f">Result<select name="res"><option>OK</option><option>Issue found</option><option>Fixed</option></select></label><label class="f">Next due<input type="date" name="due"></label>
+ <label class="f">Done by<input name="by" placeholder="name / agency"></label><label class="f">Note<input name="note"></label><button class="btn p">Save check</button></form>
+ <div class="scroll" style="margin-top:12px"><table class="acct" id="sft"><thead><tr><th>Date</th><th>Check</th><th>Result</th><th>Next due</th><th>By</th><th>Note</th><th></th></tr></thead><tbody>${list.map(x=>`<tr data-id="${esc(x.ID)}"><td>${esc(fDate(x.Date))}</td><td>${esc(x.Check)}</td><td>${esc(x.Result)}</td><td${x.NextDue&&x.NextDue<today()?' style="color:var(--red);font-weight:700"':''}>${x.NextDue?esc(fDate(x.NextDue)):''}</td><td>${esc(x.By||'')}</td><td>${esc(x.Note||'')}</td><td><button class="btn s" data-del>Delete</button></td></tr>`).join('')||'<tr><td colspan="7" class="mut">No checks recorded yet.</td></tr>'}</tbody></table></div>`;
+ $('#sf2').onsubmit=async e=>{e.preventDefault();const f=e.target;try{await apiPost('addSafety',{row:{Date:f.date.value,Check:f.chk.value,Result:f.res.value,NextDue:f.due.value,By:f.by.value.trim(),Note:f.note.value.trim()}});toast('Saved');await reload()}catch(err){toast(err.message)}};
+ $('#sft').onclick=async e=>{const b=e.target.closest('[data-del]');if(!b)return;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again';return}try{await apiPost('deleteSafety',{id:b.closest('tr').dataset.id});await reload()}catch(err){toast(err.message)}};
+}
+function mAudit(){const a=(PRIV.audit||[]).slice().reverse();
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Audit log</h3><p class="mut" style="margin-top:0">Every change made from the MC desk: when, by whom (the name typed at the top), what – with the old values for edits and deletions. It cannot be edited from the app.</p>
+ <div class="scroll"><table class="acct"><thead><tr><th>When</th><th>By</th><th>Action</th><th>Details</th></tr></thead><tbody>${a.map(x=>`<tr><td>${esc(String(x.At).replace('T',' ').slice(0,16))}</td><td>${esc(x.By||'')}</td><td>${esc(x.Action)}</td><td><small style="overflow-wrap:anywhere">${esc(String(x.Details||'').slice(0,300))}</small></td></tr>`).join('')||'<tr><td colspan="4" class="mut">Nothing yet.</td></tr>'}</tbody></table></div>`;
+}
+// Receivables ageing: what is still unpaid, by how long past the due date (oldest bills are paid first)
+function ageing(){const t=today(),out=[];for(const m of D.members){const L=ledger(m.FlatID);if(!due(L.out))continue;let left=L.out;const b={a0:0,a30:0,a60:0,a90:0};
+ for(const x of L.bills.filter(x=>!x.old).slice().reverse()){if(left<=0)break;const take=Math.min(left,x.total);left=r2(left-take);const days=Math.floor((new Date(t)-new Date(dueDate(x.M)))/864e5);b[days<=30?'a0':days<=60?'a30':days<=90?'a60':'a90']+=take}
+ if(left>0)b.a90+=left;out.push({m,out:L.out,...b})}return out.sort((a,b)=>b.out-a.out)}
+function ageingTable(){const A=ageing();if(!A.length)return '<p class="mut">Nothing unpaid.</p>';const tot=k=>f2(sum(A,x=>x[k]));
+ return `<div class="scroll"><table class="acct"><thead><tr><th>Flat</th><th>Name</th><th class="n">Unpaid</th><th class="n">0–30 days</th><th class="n">31–60</th><th class="n">61–90</th><th class="n">Over 90</th></tr></thead><tbody>${A.map(x=>`<tr><td><b>${esc(x.m.Flat)}</b></td><td>${esc(who(x.m))}</td><td class="n"><b>₹${f2(x.out)}</b></td><td class="n">${x.a0?f2(x.a0):''}</td><td class="n">${x.a30?f2(x.a30):''}</td><td class="n">${x.a60?f2(x.a60):''}</td><td class="n"${x.a90?' style="color:var(--red);font-weight:700"':''}>${x.a90?f2(x.a90):''}</td></tr>`).join('')}</tbody><tfoot><tr><th colspan="2">Total</th><th class="n">₹${tot('out')}</th><th class="n">${tot('a0')}</th><th class="n">${tot('a30')}</th><th class="n">${tot('a60')}</th><th class="n">${tot('a90')}</th></tr></tfoot></table></div>`}
+// Annual accounts, financial year April–March (invoice months)
+const fyOf=k=>{const y=+k.slice(0,4),m=+k.slice(5,7);return m>=4?y:y-1};
+function annual(fy){const ks=[];for(let i=0;i<12;i++){const mm=((3+i)%12)+1,y=fy+(3+i>=12?1:0),k=y+'-'+pad(mm);if(k<=thisMonth())ks.push(k)}
+ const cs=CS(),cash=ks.map(k=>cashFor(prevKey(k))).filter(Boolean);if(!cash.length)return null;
+ const first=cash[0],last=cash[cash.length-1],mv=cash.flatMap(c=>c.mv),s0=(f)=>r2(sum(mv.filter(f),x=>Math.abs(x.v)));
+ const heads={};for(const x of mv.filter(x=>x.k==='exp'))heads[x.h]=r2((heads[x.h]||0)+Math.abs(x.v));
+ const depIn={},depOut={};for(const x of mv.filter(x=>x.k==='dep'))(x.v>0?depIn:depOut)[x.h]=r2(((x.v>0?depIn:depOut)[x.h]||0)+Math.abs(x.v));
+ const billed=r2(sum(cash,c=>sum(D.members,m=>{const b=bill(m.FlatID,c.M);return b&&b.approved&&!b.empty?b.total:0})));
+ const lpg=s0(x=>x.k==='lpg'),exp=s0(x=>x.k==='exp');
+ const lastCost=(()=>{const p=D.purchases.filter(p=>num(p.Cylinders)).sort((a,b)=>a.Date<b.Date?-1:1).pop();return p?((num(p.Amount)||0)+(num(p.Unloading)||0))/num(p.Cylinders):0})();
+ const st0=stockFor(first.M),st1=stockFor(last.M),sv0=st0?r2(st0.open*lastCost):0,sv1=st1?r2(st1.close*lastCost):0;
+ const recv=r2(sum(D.members,m=>Math.max(0,ledger(m.FlatID).out))),advs=r2(sum(D.members,m=>Math.max(0,-ledger(m.FlatID).out))),dt=depositTotals();
+ return{fy,from:inv(first.M),to:inv(last.M),open:first.open,close:last.close,cashC:last.cash.close,bankC:last.bank.close,gas:s0(x=>x.k==='rec'),depIn,depOut,lpg,heads,exp,billed,sv0,sv1,surplus:r2(billed-(lpg+exp+sv0-sv1)),recv,advs,dt,lastCost,st1:st1?st1.close:null}}
+function annualHtml(){const cs=CS();if(!cs)return '';const fys=[];for(let y=fyOf(inv(cs));y<=fyOf(thisMonth());y++)fys.push(y);if(!annual.sel||!fys.includes(annual.sel))annual.sel=fys[fys.length-1];const A=annual(annual.sel);if(!A)return '';
+ const R=(l,v,b)=>{const t=(v<0?'−₹':'₹')+f2(Math.abs(v));return`<tr><td>${b?'<b>'+l+'</b>':l}</td><td class="n">${b?'<b>'+t+'</b>':t}</td></tr>`},fyl=y=>`${y}-${String(y+1).slice(2)}`;
+ const assets=r2(A.cashC+A.bankC+A.recv+A.sv1+A.dt.agency),liab=r2(A.advs+A.dt.member);
+ return `<h2 style="margin-top:28px">Annual accounts · ${fyl(A.fy)} <span class="mut" style="font-size:15px;font-weight:600">(April–March)</span></h2>
+ <div class="row" style="margin-bottom:8px"><select id="fys" style="width:auto">${fys.map(y=>`<option value="${y}"${y===A.fy?' selected':''}>FY ${fyl(y)}</option>`).join('')}</select><span class="mut">${esc(mName(A.from))} – ${esc(mName(A.to))} invoices${A.from.slice(5)!=='04'?' (cash book starts '+esc(mName(A.from))+')':''}</span></div>
+ <div class="grid2">
+ <div class="acc" style="margin:0"><div class="acc-h"><h3>Receipts &amp; Payments</h3></div><table class="acct"><tbody>${R('Opening balance (cash + bank)',A.open,1)}<tr class="mh"><th colspan="2">Receipts</th></tr>${R('Gas charges received',A.gas)}${Object.entries(A.depIn).map(([k,v])=>R(k,v)).join('')}${R('Total receipts',A.gas+sum(Object.values(A.depIn),x=>x),1)}<tr class="mh"><th colspan="2">Payments</th></tr>${R('LPG purchases (bill + unloading)',A.lpg)}${Object.entries(A.heads).map(([k,v])=>R(k,v)).join('')}${Object.entries(A.depOut).map(([k,v])=>R(k,v)).join('')}${R('Total payments',A.lpg+A.exp+sum(Object.values(A.depOut),x=>x),1)}${R('Closing balance',A.close,1)}${R('· cash in hand',A.cashC)}${R('· bank',A.bankC)}</tbody></table></div>
+ <div class="acc" style="margin:0"><div class="acc-h"><h3>Income &amp; Expenditure</h3></div><table class="acct"><tbody>${R('Gas billed to flats',A.billed,1)}${R('LPG purchases (bill + unloading)',A.lpg)}${R('Add: stock at start',A.sv0)}${R('Less: stock at end',A.sv1)}${R('Other expenses',A.exp)}${R('Total expenditure',r2(A.lpg+A.sv0-A.sv1+A.exp),1)}${R(A.surplus>=0?'Surplus':'Deficit',Math.abs(A.surplus),1)}</tbody></table><p class="calc mut">The association makes no profit. A surplus or deficit comes from timing (an invoice bills the previous month's gas), gas lost in the pipes and rounding. Stock valued at the last cost per cylinder (₹${f2(A.lastCost)}).</p></div>
+ <div class="acc" style="margin:0"><div class="acc-h"><h3>Balance sheet · end of ${esc(mName(A.to))}</h3></div><table class="acct"><tbody>${R('Cash in hand',A.cashC)}${R('Bank',A.bankC)}${R('Due from flats',A.recv)}${R('LPG stock'+(A.st1!=null?' ('+fmt(A.st1)+' cylinders)':''),A.sv1)}${A.dt.agency?R('Cylinder deposit with agency',A.dt.agency):''}${R('Total assets',assets,1)}${R('Advances from flats',A.advs)}${A.dt.member?R('Member deposits held',A.dt.member):''}${R('Total liabilities',liab,1)}${R('LPG fund (assets − liabilities)',r2(assets-liab),1)}</tbody></table><p class="calc mut">Dues and advances are as of today.</p></div>
+ </div>`}
+function safetyHtml(){const rows=safetyRows();if(!rows.length)return '';return `<h2 style="margin-top:28px">Safety checks</h2><div class="scroll"><table class="acct"><thead><tr><th>Check</th><th>Last done</th><th>Result</th><th>Next due</th></tr></thead><tbody>${rows.map(x=>`<tr><td><b>${esc(x.Check)}</b></td><td>${esc(fDate(x.Date))}</td><td>${esc(x.Result)}</td><td${x.NextDue&&x.NextDue<today()?' style="color:var(--red);font-weight:700"':''}>${x.NextDue?esc(fDate(x.NextDue))+(x.NextDue<today()?' – overdue':''):''}</td></tr>`).join('')}</tbody></table></div>`}
+function mExport(){
+ const ms=months(),stamp=today();
+ $('#mv').innerHTML=`<h3 style="margin-top:0">Export data as CSV</h3><p class="mut">Opens in Excel or Google Sheets. Use this for accounts, audit, the AGM, or to hand over to the next committee.</p>
+ <div class="mbar row" style="margin:12px 0;padding:14px;background:var(--pan);border-radius:12px"><label class="f">From month<input type="month" id="xf" value="${esc(ms[0]||'')}"></label><label class="f">To month<input type="month" id="xt" value="${esc(ms[ms.length-1]||'')}"></label></div>
+ <div class="grid2">
+ <div class="card"><b>Bills</b><p class="mut">Every bill in the months chosen: readings, kg, rate, charges, balance, payable.</p><button class="btn p" data-x="bills">Download bills.csv</button></div>
+ <div class="card"><b>Balances now</b><p class="mut">One row per flat: total billed, paid, pending or advance.</p><button class="btn p" data-x="bal">Download balances.csv</button></div>
+ <div class="card"><b>Payments</b><p class="mut">All payments received in the months chosen.</p><button class="btn" data-x="pay">Download payments.csv</button></div>
+ <div class="card"><b>LPG purchases</b><p class="mut">Purchase bills with kg and ₹/kg.</p><button class="btn" data-x="pur">Download purchases.csv</button></div>
+ <div class="card"><b>Cylinder stock</b><p class="mut">Stock log (who took what, when) and opening / closing stock by month.</p><button class="btn" data-x="stk">Download stock_log.csv</button> <button class="btn" data-x="stm">Download stock_by_month.csv</button></div>
+ <div class="card"><b>Members</b><p class="mut">Flats, owners, tenants, phone numbers.</p><button class="btn" data-x="mem">Download members.csv</button></div>
+ <div class="card"><b>Complaints &amp; notes</b><p class="mut">Every complaint and MC note, with status and reply.</p><button class="btn" data-x="notes">Download notes.csv</button></div>
+ <div class="card"><b>Accounts</b><p class="mut">Cash book (cash + bank), expenses, deposits, unpaid by age, safety checks.</p><button class="btn" data-x="cb">cash_book.csv</button> <button class="btn" data-x="exp">expenses.csv</button> <button class="btn" data-x="dep">deposits.csv</button> <button class="btn" data-x="age">ageing.csv</button> <button class="btn" data-x="saf">safety.csv</button>${PRIV.audit?.length?' <button class="btn" data-x="aud">audit_log.csv</button>':''}</div>
+ <div class="card"><b>Raw readings</b><p class="mut">Exactly as stored, including pending and photo links.</p><button class="btn" data-x="rd">Download readings.csv</button></div></div>`;
+ const rng=()=>[$('#xf').value,$('#xt').value],inR=(M,[f,t])=>(!f||M>=f)&&(!t||M<=t),tag=()=>{const[f,t]=rng();return f||t?`_${f||''}_to_${t||''}`:''};
+ $('#mv').onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const r=rng();
+  ({cb:()=>{const out=[],cs=CS();if(cs)for(let k=cs;k<=(months().slice(-1)[0]||lastMonth());k=nextKey(k)){const c=cashFor(k);if(!c)continue;if(!inR(inv(k),r))continue;out.push({Invoice:inv(k),Date:'',Details:'Opening',Account:'',Received:'',Paid:'',CashBalance:c.cash.open,BankBalance:c.bank.open});for(const x of c.mv)out.push({Invoice:inv(k),Date:x.d,Details:x.t,Account:x.a,Received:x.v>0?x.v:'',Paid:x.v<0?-x.v:'',CashBalance:'',BankBalance:''});out.push({Invoice:inv(k),Date:'',Details:'Closing',Account:'',Received:c.in,Paid:c.out,CashBalance:c.cash.close,BankBalance:c.bank.close})}saveCsv(`LPG_cash_book${tag()}.csv`,out)},
+   exp:()=>saveCsv(`LPG_expenses_${stamp}.csv`,D.expenses),dep:()=>saveCsv(`LPG_deposits_${stamp}.csv`,D.deposits),saf:()=>saveCsv(`LPG_safety_${stamp}.csv`,D.safety),aud:()=>saveCsv(`LPG_audit_log_${stamp}.csv`,PRIV.audit||[]),
+   age:()=>saveCsv(`LPG_ageing_${stamp}.csv`,ageing().map(x=>({Flat:x.m.Flat,Name:who(x.m),Unpaid:x.out,'0-30 days':r2(x.a0),'31-60':r2(x.a30),'61-90':r2(x.a60),'Over 90':r2(x.a90)}))),
+   stk:()=>saveCsv(`LPG_stock_log${tag()}.csv`,stockLog().ev.filter(e=>inR(e.Date.slice(0,7),r)).map(e=>({Date:e.Date,What:STK[e.Type]||e.Type,Cylinders:e.Type==='Opening'||e.Type==='Count'?e.Cylinders:e.chg,CountDifference:e.diff||'',TakenByOrFor:stkWho(e),InStoreAfter:e.after,Note:e.Note||'',EnteredBy:e.EnteredBy||''}))),
+   stm:()=>saveCsv(`LPG_stock_by_month${tag()}.csv`,stockMonths().slice().reverse().filter(x=>inR(x.M,r)).map(x=>({Month:x.M,Opening:x.open,Bought:x.bought,ToBank:x.bank,TakenByFlats:x.flat,Returned:x.ret,CountDifferenceOrAdjustment:x.diff,Closing:x.close}))),
+   bills:()=>saveCsv(`LPG_bills${tag()}.csv`,billRows(...r)),
+   bal:()=>saveCsv(`LPG_balances_${stamp}.csv`,D.members.slice().sort(nat).map(m=>{const L=ledger(m.FlatID);return{Flat:m.Flat,Name:who(m),Owner:m.Owner||'',OwnerPhone:m.OwnerPhone||'',Occupancy:m.Occupancy||'',OpeningBalance:L.open,TotalBilled:L.billed,TotalPaid:L.paid,Pending:due(L.out)?L.out:0,Advance:adv(L.out)?-L.out:0}})),
+   pay:()=>saveCsv(`LPG_payments${tag()}.csv`,D.payments.filter(p=>inR(String(p.Date).slice(0,7),r)).sort((a,b)=>a.Date<b.Date?-1:1).map(p=>({Date:p.Date,Flat:mem(p.FlatID)?.Flat||p.FlatID,Name:who(mem(p.FlatID)),Amount:p.Amount,Mode:p.Mode,Ref:p.Ref,Note:p.Note}))),
+   pur:()=>saveCsv(`LPG_purchases${tag()}.csv`,D.purchases.filter(p=>inR(p.Month,r)).sort((a,b)=>a.Month<b.Month?-1:1).map(p=>({Month:p.Month,Date:p.Date,Supplier:p.Supplier,BillNo:p.BillNo,Cylinders:p.Cylinders,KgPerCyl:p.KgPerCyl,TotalKg:pKg(p),Amount:p.Amount,RatePerKg:pKg(p)?r2(num(p.Amount)/pKg(p)):''}))),
+   mem:()=>saveCsv(`LPG_members_${stamp}.csv`,D.members.slice().sort(nat)),
+   notes:()=>saveCsv(`LPG_complaints_notes_${stamp}.csv`,D.notes.slice().sort((a,b)=>a.Date<b.Date?-1:1).map(n=>({Date:n.Date,Flat:mem(n.FlatID)?.Flat||n.FlatID,Type:n.Type,Details:n.Text,By:n.By,Status:n.Status,Reply:n.Reply,ClosedOn:n.ClosedOn}))),
+   rd:()=>saveCsv(`LPG_readings${tag()}.csv`,D.readings.filter(x=>inR(x.Month,r)).sort((a,b)=>a.Month<b.Month?-1:a.Month>b.Month?1:String(a.FlatID).localeCompare(String(b.FlatID),undefined,{numeric:true})))})[b.dataset.x]()};
+}
+
+/* ======== Demo backend (used only when API_URL is empty) ======== */
+const demo=(()=>{
+ const KEY='lpgDemo5';
+ const seed=()=>{const m=(f,o,op,occ,oc,ocp,bt,t,or)=>({FlatID:f,Flat:f,Type:t||'Meter',Owner:o,OwnerPhone:op,Occupancy:occ,Occupant:oc||'',OccupantPhone:ocp||'',BillTo:bt||'Owner',OpeningReading:or??'',OpeningBalance:'',Active:'Yes',Notes:''});
+  const members=[m('1201','Shanif PM','9846344444','Owner living','','','Owner','Meter',150.1),m('1202','Anil Kumar','971500000001','Tenant','Ramesh V','9400000002','Occupant','Meter',88.4),m('1101','Mary Joseph','9400000003','Owner abroad / away','','','Owner','Meter',40.2),m('1102','Fathima K','9400000004','Owner living','','','Owner','Meter',121.7),m('1001','Suresh Menon','447700900005','Vacant','','','Owner','Meter',12.0),m('902','Thomas P','9400000006','Owner living','','','Owner','Cylinder'),m('Staff','Association (staff qtr)','','Staff','Jagan','9400000007','Occupant','Cylinder')];
+  const R=(M,f,c,cy,st)=>({Month:M,FlatID:f,Prev:'',Curr:c??'',Cylinders:cy??'',Status:st||'Approved',Source:'MC',PhotoURL:'',SubmittedAt:'',SentAt:'',Note:''});
+  const readings=[R('2026-09','1201',153.4),R('2026-09','1202',92.0),R('2026-09','1101',40.2),R('2026-09','1102',126.1),R('2026-09','1001',12.0),R('2026-09','902',null,1),R('2026-09','Staff',null,1),
+   R('2026-10','1201',155.9),R('2026-10','1202',95.1),R('2026-10','1101',41.0),R('2026-10','1102',129.9),R('2026-10','1001',12.0),R('2026-10','902',null,0),R('2026-10','Staff',null,1),
+   R('2026-11','1202',98.6),R('2026-11','1101',41.0),R('2026-11','1102',133.0),R('2026-11','902',null,1),{...R('2026-11','1201',157.229,null,'Pending'),Source:'Resident',SubmittedAt:new Date().toISOString()}];
+  const P=(id,d,M,c,a)=>({ID:id,Date:d,Month:M,Supplier:'Aluva Gas Agency',BillNo:'B'+id,Cylinders:c,KgPerCyl:14.2,TotalKg:r2(c*14.2),Amount:a,Note:''});
+  return{settings:{assoc:'National Puzhayoram Apartment Owners Association',addr:'Kunnumpuram, Aluva 683102',meterUnit:'m3',m3PerCyl:'5.5',margin:'0',fixed:'0',cylKg:'14.2',dueDay:'10',upi:'npaoa@upi',upiName:'NPAOA',caretaker:'+91 87145 12842',email:'natpuzhayoram@gmail.com',siteUrl:'',ledgerStart:'',waTemplate:''},
+   members,readings,purchases:[P('p1','2026-09-05','2026-09',9,8910.5),P('p2','2026-10-04','2026-10',7,6930.5),P('p3','2026-11-06','2026-11',10,9963)],
+   payments:[{ID:'y1',Date:'2026-10-06',FlatID:'1201',Amount:707,Mode:'UPI',Ref:'',Note:'',EnteredBy:'MC'},{ID:'y2',Date:'2026-10-08',FlatID:'1102',Amount:943,Mode:'Cash',Ref:'',Note:'',EnteredBy:'MC'},{ID:'y3',Date:'2026-11-07',FlatID:'1102',Amount:819,Mode:'UPI',Ref:'',Note:'',EnteredBy:'MC'},{ID:'y4',Date:'2026-10-09',FlatID:'902',Amount:1323,Mode:'Cash',Ref:'',Note:'',EnteredBy:'MC'}],rates:[],pin:'1234'}};
+ let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch{}if(!db)db=seed();
+ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db))}catch{}};
+ const ups=r=>{const i=db.readings.findIndex(x=>x.Month===r.Month&&String(x.FlatID)===String(r.FlatID));if(i>=0)db.readings[i]={...db.readings[i],...r};else db.readings.push({Prev:'',Curr:'',Cylinders:'',Status:'',Source:'',PhotoURL:'',SubmittedAt:'',SentAt:'',Note:'',...r})};
+ return{get:async()=>{const c=JSON.parse(JSON.stringify(db));delete c.pin;delete c.recovery;delete c.audit;return c},
+  post:async(a,b)=>{await new Promise(r=>setTimeout(r,150));
+   if(a==='submitReading'){const ex=db.readings.find(x=>x.Month===b.row.Month&&x.FlatID==b.row.FlatID);if(ex&&ex.Status==='Approved')throw new Error('This month is already approved by the MC. Please contact the caretaker.');ups({...b.row,Status:'Pending',Source:'Resident',SubmittedAt:new Date().toISOString(),PhotoURL:b.photo?await thumb(b.photo):''});save();return{ok:true}}
+   if(a==='addComplaint'){if(!b.row.FlatID||!String(b.row.Text||'').trim())throw new Error('Choose the flat and write the complaint');(db.notes=db.notes||[]).push({ID:Math.random().toString(36).slice(2,10),Date:today(),FlatID:b.row.FlatID,Type:'Complaint',Text:b.row.Text,Status:'Open',By:b.row.By||'Resident',ClosedOn:'',Reply:''});save();return{ok:true}}
+   if(String(b.pin)!==db.pin)throw new Error('Wrong MC PIN');db.notes=db.notes||[];
+   const id=()=>Math.random().toString(36).slice(2,10);
+   const set=db.settings,lock=d=>{const c=set.closedThrough;if(c&&d&&String(d).slice(0,7)<=c)throw new Error('Month closed: entries up to '+c+' are locked. Record a correction in an open month.')};
+   const fy=d=>{const y=+String(d).slice(0,4),m=+String(d).slice(5,7),s0=m>=4?y:y-1;return String(s0).slice(2)+String(s0+1).slice(2)};
+   const nextNo=(list,col,pre)=>{let n=0;for(const r of list){const v=String(r[col]||'');if(v.startsWith(pre))n=Math.max(n,+v.slice(pre.length)||0)}return pre+String(n+1).padStart(4,'0')};
+   for(const k of['expenses','deposits','safety','bankrec','audit','stock'])db[k]=db[k]||[];
+   const bk=({updatePayment:'payments',deletePayment:'payments',deletePurchase:'purchases',deleteExpense:'expenses',deleteStock:'stock',deleteSafety:'safety',updateNote:'notes',deleteNote:'notes'})[a];const bf=bk&&b.id?JSON.parse(JSON.stringify(db[bk].find(x=>x.ID===b.id)||null)):null;
+   const delMonth=k=>{const p=db[k].find(x=>x.ID===b.id);if(!p)throw new Error('Not found');lock(p.Date);if(p.EnteredBy==='Import'||String(p.Date).slice(0,7)!==thisMonth())throw new Error('Only this month’s entries can be deleted. Older entries stay for the audit trail.');db[k]=db[k].filter(x=>x.ID!==b.id)};
+   const acct=r=>/^(Adjustment|Settled by MC)$/.test(r.Mode||'')?'':r.Mode==='Cash'?'Cash':'Bank';
+   switch(a){case'checkPin':break;case'saveReadings':b.rows.forEach(r=>lock(nextKey(r.Month)+'-01'));b.rows.forEach(r=>ups({Source:'MC',...r}));break;case'markSent':ups({Month:b.month,FlatID:b.flatId,SentAt:new Date().toISOString()});break;
+    case'addPayment':{lock(b.row.Date);const j=/^(Adjustment|Settled by MC)$/.test(b.row.Mode||'');db.payments.push({ID:id(),...b.row,ReceiptNo:nextNo(db.payments,'ReceiptNo',(j?'J':'R')+fy(b.row.Date)+'-'),Account:b.row.Account||acct(b.row),EnteredBy:b.row.EnteredBy==='Collections'?'Collections'+(b.by?' · '+b.by:''):(b.by||'MC')});break}case'deletePayment':delMonth('payments');break;case'updatePayment':{const p=db.payments.find(x=>x.ID===b.id);if(!p)throw new Error('Not found');lock(p.Date);lock(b.row.Date);Object.assign(p,b.row,b.row.Mode?{Account:acct(b.row)}:{});break}
+    case'addPurchase':lock(b.row.Date);db.purchases.push({ID:id(),Account:'Bank',...b.row,EnteredBy:b.by||'MC',ApprovedBy:'',ApprovedAt:''});if(b.stock)(db.stock=db.stock||[]).push({ID:id(),...b.stock});break;case'addStock':lock(b.row.Date);db.stock.push({ID:id(),...b.row,EnteredBy:b.by||'MC'});break;case'deleteStock':db.stock=(db.stock||[]).filter(x=>x.ID!==b.id);break;case'deletePurchase':delMonth('purchases');break;
+    case'addExpense':lock(b.row.Date);db.expenses.push({ID:id(),Account:'Cash',...b.row,VoucherNo:nextNo(db.expenses,'VoucherNo','V'+fy(b.row.Date)+'-'),EnteredBy:b.by||'MC',ApprovedBy:'',ApprovedAt:''});break;case'deleteExpense':delMonth('expenses');break;
+    case'approve':{const k={Purchases:'purchases',Expenses:'expenses'}[b.sheet],p=k&&db[k].find(x=>x.ID===b.id);if(!p)throw new Error('Not found');const by=String(b.by||'').trim();if(!by)throw new Error('Type your name at the top of the MC desk first');if(by.toLowerCase()===String(p.EnteredBy||'').trim().toLowerCase())throw new Error('Another MC member must approve what you entered');Object.assign(p,{ApprovedBy:by,ApprovedAt:new Date().toISOString()});break}
+    case'addDeposit':lock(b.row.Date);db.deposits.push({ID:id(),...b.row,EnteredBy:b.by||'MC'});break;case'addSafety':db.safety.push({ID:id(),...b.row});break;case'deleteSafety':db.safety=db.safety.filter(x=>x.ID!==b.id);break;
+    case'setBankRec':db.bankrec=db.bankrec.filter(x=>x.Month!==b.row.Month);db.bankrec.push({...b.row,By:b.by||'MC',At:new Date().toISOString()});break;
+    case'closeMonth':{const m=String(b.month||'');if(!/^\d{4}-\d{2}$/.test(m))throw new Error('Choose the month');if(set.closedThrough&&m<=set.closedThrough)throw new Error('Already closed up to '+set.closedThrough);if(m>=thisMonth())throw new Error('Only a finished month can be closed');set.closedThrough=m;break}
+    case'addNote':db.notes.push({ID:id(),Status:'Open',...b.row});break;case'updateNote':{const n=db.notes.find(x=>x.ID===b.id);if(n)Object.assign(n,b.row);break}case'deleteNote':db.notes=db.notes.filter(x=>x.ID!==b.id);break;
+    case'getPrivate':return{ok:true,recovery:JSON.parse(JSON.stringify(db.recovery||[])),audit:JSON.parse(JSON.stringify(db.audit.slice(-500)))};case'saveRecovery':db.recovery=b.list;break;
+    case'saveMembers':{const k=new Set(b.list.map(m=>String(m.FlatID))),lost=db.members.filter(m=>!k.has(String(m.FlatID)));if(lost.length)return{ok:false,error:'Flats cannot be deleted (set Active to No instead): '+lost.map(m=>m.Flat).join(', ')};db.members=b.list;break}case'saveSettings':{const s={...b.settings};if(s.mcPin){db.pin=s.mcPin}delete s.mcPin;Object.assign(db.settings,s);break}
+    case'setRate':db.rates=db.rates.filter(r=>r.Month!==b.row.Month);if(!b.row.clear)db.rates.push(b.row);break;default:throw new Error('Unknown action')}
+   if(a!=='checkPin'){const d={...b};delete d.pin;delete d.by;if(d.settings&&d.settings.mcPin)d.settings={...d.settings,mcPin:'(changed)'};if(bf)d.before=bf;let t=JSON.stringify(d);if(t.length>1500)t=t.slice(0,1500)+'…';db.audit.push({At:new Date().toISOString(),By:b.by||'MC',Action:a,Sheet:'',RecordID:b.id||'',Details:t})}
+   save();return{ok:true}}};
+ function thumb(b64){return new Promise(res=>{const i=new Image();i.onload=()=>{const k=200/Math.max(i.width,i.height),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);res(c.toDataURL('image/jpeg',.6))};i.onerror=()=>res('');i.src='data:image/jpeg;base64,'+b64})}
+})();
+
+/* ======== start ======== */
+new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document.body,{childList:true,subtree:true});
+$('#demo').hidden=!DEMO;parse();
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+reload().catch(e=>{$('#v').innerHTML=`<div class="empty"><h3>Could not load data</h3><p class="mut">${esc(e.message)}</p><button class="btn" onclick="location.reload()">Try again</button></div>`});
+window.__lpg={get D(){return D},bill:(i,M)=>bill(i,M),ledger:i=>ledger(i),rateInfo:M=>rateInfo(M),prevBal:(i,M)=>prevBal(i,M),billText:b=>billText(b)};
+}
+</script>
+</body>
+</html>
