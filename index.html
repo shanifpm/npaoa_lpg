@@ -265,7 +265,12 @@ async function apiPost(a,body={}){
 }
 let PRIV={recovery:[],audit:[]},BY=(()=>{try{return localStorage.getItem('lpgBy')||''}catch{return ''}})();
 async function loadPrivate(){if(!PIN){PRIV={recovery:[]};return}try{const j=await apiPost('getPrivate');PRIV={recovery:j.recovery||[],audit:j.audit||[]};if(typeof RD!=='undefined')RD=null}catch{PRIV={recovery:[]}}}
-async function reload(){C={};D=await apiGet();await loadPrivate();for(const k of['members','readings','purchases','payments','rates','notes','stock','expenses','deposits','safety','bankrec'])D[k]=D[k]||[];D.settings=D.settings||{};offlineBar();render()}
+async function reload(){C={};D=await apiGet();await loadPrivate();for(const k of['members','readings','purchases','payments','rates','notes','stock','expenses','deposits','safety','bankrec'])D[k]=D[k]||[];D.settings=D.settings||{};cylFromStock();offlineBar();render()}
+// Cylinder heads (Staff, Sherina): a "To flat" stock entry bills itself. If the month has no Readings row for that head, one is made from the stock log (not saved; months with only such rows do not open a new invoice).
+function cylFromStock(){const add=new Map(),have=new Set(D.readings.map(r=>r.Month+'|'+r.FlatID));
+ for(const x of D.stock){if(x.Type!=='To flat'||!x.FlatID)continue;const m=D.members.find(k=>String(k.FlatID)===String(x.FlatID));if(!m||!String(m.Type||'').toLowerCase().startsWith('cyl'))continue;
+  const M=String(x.Date).slice(0,7),k=M+'|'+x.FlatID;if(have.has(k))continue;const o=add.get(k)||{Month:M,FlatID:String(x.FlatID),Cylinders:0,Status:'Approved',Source:'Stock',Note:'From the stock log',_v:1};o.Cylinders+=Number(x.Cylinders)||0;add.set(k,o)}
+ if(add.size)D.readings=[...D.readings,...add.values()]}
 
 /* ======== Billing engine ======== */
 const S=k=>D.settings[k];
@@ -321,7 +326,12 @@ function bill(id,M,over){
 const LS=()=>/^\d{4}-\d{2}$/.test(S('ledgerStart')||'')?S('ledgerStart'):'';
 const inLedger=M=>!LS()||M>=LS();
 const payInLedger=p=>!LS()||String(p.Date).slice(0,10)>=nextKey(LS())+'-01';
-const allBills=id=>memo('ab'+id,()=>[...new Set(D.readings.filter(r=>String(r.FlatID)===String(id)).map(r=>r.Month))].sort().map(M=>bill(id,M)).filter(b=>b&&b.approved&&!b.empty));
+const allBills=id=>memo('ab'+id,()=>{const cur=months().slice(-1)[0]||'';return [...new Set(D.readings.filter(r=>String(r.FlatID)===String(id)).map(r=>r.Month))].sort().map(M=>bill(id,M)).filter(b=>b&&b.approved&&!b.empty&&!(b.row._v&&b.M>cur))});
+// Cylinders taken by Staff / Sherina that fall in an invoice not opened yet (billed next month)
+function pendingCyl(id){const cur=months().slice(-1)[0]||'',m=mem(id);if(!isCyl(m))return null;
+ const ks=[...new Set(D.readings.filter(r=>String(r.FlatID)===String(id)&&r.Month>cur).map(r=>r.Month))].sort(),bs=ks.map(K=>bill(id,K)).filter(b=>b&&!b.empty&&b.total>0);if(!bs.length)return null;
+ const ev=D.stock.filter(x=>x.Type==='To flat'&&String(x.FlatID)===String(id)&&ks.includes(String(x.Date).slice(0,7))),amt=r2(sum(bs,b=>b.total)),L=ledger(id),adv=r2(Math.max(0,-L.out)),dues=r2(Math.max(0,L.out));
+ return{m,bs,K:bs[0].M,count:sum(bs,b=>b.count||0),dates:ev.map(x=>fDate(String(x.Date).slice(0,10))),amt,adv,left:r2(Math.max(0,amt-adv)),dues}}
 const bills=id=>allBills(id).filter(b=>inLedger(b.M));
 const pays=id=>memo('py'+id,()=>D.payments.filter(p=>String(p.FlatID)===String(id)).sort((a,b)=>a.Date<b.Date?-1:1));
 const lpays=id=>pays(id).filter(payInLedger);
@@ -337,7 +347,7 @@ function issueDate(id,M){const s=rd(M,id)?.SentAt;if(s)return String(s).slice(0,
 function prevBal(id,M){if(!inLedger(M))return null;const cut=issueDate(id,M);return r2((num(mem(id)?.OpeningBalance)||0)+sum(bills(id).filter(b=>b.M<M),b=>b.total)-sum(lpays(id).filter(p=>String(p.Date).slice(0,10)<=cut),p=>num(p.Amount)))}
 const due=x=>x>0.5,adv=x=>x<-0.5;
 const dueDate=M=>nextKey(M)+'-'+pad(Math.min(28,Math.max(1,num(S('dueDay'))||10)));
-const months=()=>[...new Set(D.readings.map(r=>r.Month))].filter(Boolean).sort();
+const months=()=>[...new Set(D.readings.filter(r=>!r._v).map(r=>r.Month))].filter(Boolean).sort();
 const blk=m=>(String(m?.Notes||'').match(/^([A-Z] Block · \d BHK)/)||[])[1]||'';
 const who=m=>m?((/tenant|staff/i.test(m.Occupancy||'')&&m.Occupant)?m.Occupant:(m.Owner||m.Occupant||'')):'';
 const billPhone=m=>String(m?.BillTo||'').toLowerCase().startsWith('occ')&&m.OccupantPhone?m.OccupantPhone:(m?.OwnerPhone||m?.OccupantPhone||'');
@@ -562,6 +572,12 @@ function mCollect(){
  const recent=id=>D.payments.filter(p=>String(p.FlatID)===String(id)&&p.Date===today()&&/^Collections/.test(p.EnteredBy||''));
  $('#mv').innerHTML=`<div class="pghead"><div><h3>Collections · ${esc(invT(M))}</h3><p class="sub">${unpaid.length?`${unpaid.length} flat${unpaid.length>1?'s':''} to pay · ${inr(sum(unpaid,r=>r.out))} in all`:'Everyone has paid'}</p></div>${monthNav(M)}</div>
  <p class="mut" style="margin-top:0">Check the money in the UPI or bank app first, then tap <b>Paid · UPI</b> or <b>Paid · Cash</b> – it records the full amount due, dated today, with a receipt number.</p>
+ ${(()=>{if(M!==months().slice(-1)[0])return '';const P=active().map(m=>pendingCyl(m.FlatID)).filter(Boolean);if(!P.length)return '';
+  return `<details class="accd" open id="pcy" style="margin-bottom:12px"><summary><b>Cylinders taken – billed in the ${esc(invT(P[0].K))}</b> <span class="mut">(${P.length})</span></summary>
+  <p class="mut" style="margin:4px 0 8px">Already taken, charged in the next invoice. Money paid now is kept as an advance and clears that bill.</p>
+  ${P.map(p=>`<div class="ccard" data-id="${esc(p.m.FlatID)}" style="margin-bottom:8px"><div class="ctop"><b>${esc(p.m.Flat)}</b> <span class="mut">${esc(who(p.m)||'')}</span></div>
+   <dl><dt>Taken</dt><dd>${fmt(p.count)} cyl · ${esc(p.dates.join(', '))}</dd><dt>Amount</dt><dd>₹${f2(p.amt)}</dd><dt>Billed in</dt><dd>${esc(invT(p.K))}</dd>${p.dues>0.5?`<dt>Older dues</dt><dd>₹${f2(p.dues)}</dd>`:''}<dt>Advance paid</dt><dd>₹${f2(p.adv)}</dd><dt><b>${p.left<0.5?'Status':'Still to come'}</b></dt><dd>${p.left<0.5?'<span class="chip ok">Covered ✓</span>':'<b>₹'+f2(p.left)+'</b>'}</dd></dl>
+   ${p.left>=0.5&&p.dues<0.5?`<div class="cbtns"><button class="btn s wa" data-adv="UPI" data-amt="${p.left}" data-k="${p.K}">Advance · UPI</button><button class="btn s" data-adv="Cash" data-amt="${p.left}" data-k="${p.K}">Advance · Cash</button></div>`:''}</div>`).join('')}</details>`})()}
  <div class="fchips" id="cfc" style="margin-bottom:12px">${[['','All',rows.length],['1','To pay',unpaid.length]].map(([k,l,c])=>`<button type="button" class="fchip" data-cf="${k}" aria-pressed="${cf===k}">${l}<span class="n">${c}</span></button>`).join('')}</div>
  <div class="rgrid" id="ct">${rows.map(({m,out})=>{const rc=recent(m.FlatID),cut=issueDate(m.FlatID,M),pd=sum(D.payments.filter(p=>String(p.FlatID)===String(m.FlatID)&&!NONCASH.includes(p.Mode)&&String(p.Date).slice(0,10)>=cut),p=>num(p.Amount));
   return`<div class="ccard" data-id="${esc(m.FlatID)}" data-due="${due(out)?1:''}"><div class="ctop"><b class="f">${esc(m.Flat)}</b><div class="nm"><b>${esc(who(m)||'—')}</b><br><small class="mut">${esc(m.Occupancy||'')}</small>${recActive(m.FlatID,M)?`<br><small style="color:var(--red)">recovery · m³ ${fmt(num(recOf(m.FlatID).M3PerCyl))}</small>`:''}</div>
@@ -572,6 +588,8 @@ function mCollect(){
  <h3>Unpaid by age (receivables ageing)</h3>${ageingTable()}`;
  bindMonthNav($('#mv'),M,mCollect);
  const fl=()=>{for(const c of $$('#ct .ccard'))c.hidden=cf==='1'&&!c.dataset.due};fl();
+ $('#pcy')&&($('#pcy').onclick=async e=>{const b=e.target.closest('[data-adv]');if(!b)return;const id=b.closest('[data-id]').dataset.id,amt=+b.dataset.amt;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again · ₹'+f2(amt);return}b.disabled=true;
+  try{await apiPost('addPayment',{row:{Date:today(),FlatID:id,Amount:amt,Mode:b.dataset.adv,Ref:'',Note:`Advance for the ${invT(b.dataset.k)} (cylinder)`,EnteredBy:'Collections'}});toast(`${mem(id).Flat}: advance ₹${f2(amt)} recorded`);await reload()}catch(err){toast(err.message);b.disabled=false}});
  for(const b of $$('#cfc [data-cf]'))b.onclick=()=>{cf=b.dataset.cf;for(const x of $$('#cfc [data-cf]'))x.setAttribute('aria-pressed',x===b);fl()};
  $('#ct').onclick=async e=>{const c=e.target.closest('.ccard[data-id]');if(!c)return;const id=c.dataset.id,b=e.target.closest('button');if(!b)return;
   if(b.dataset.paid){const amt=Math.round(ledger(id).out*100)/100;if(!(amt>0))return;b.disabled=true;
@@ -677,7 +695,9 @@ function billRow(m,M,isCur){
  else if(!isCur&&ok&&!s?.paidOff&&!s?.old){st='due';right=`<span class="chip due">Not paid</span>`}
  else{st='paid';right=`<span class="chip ok">Paid ✓</span>`}
  const use=!has?(none?'No cylinder taken':'—'):b.cyl?`${fmt(b.count)} cylinder${b.count>1?'s':''}`:`${fmt3(b.units)} m³ · ₹${f2(b.perM3Eff??b.perM3)}/m³`;
- const tot=isCur&&due(out)?out:pay;
+ const pc=isCur?pendingCyl(id):null,pcl=pc?`<small style="display:block;color:var(--warn);font-weight:600">${fmt(pc.count)} cyl taken ${esc(pc.dates.join(', '))} – ₹${fmt(Math.round(pc.amt))} in the ${esc(invT(pc.K))}${pc.left<0.5?' · advance paid ✓':pc.adv>0.5?' · advance ₹'+fmt(Math.round(pc.adv)):''}</small>`:'';
+ if(pc&&st==='nil')right=pc.left<0.5?`<span class="chip ok">Advance ✓</span>`:`<span class="chip warn">Next bill</span>`;
+ const tot=isCur&&due(out)?out:(st==='paid'&&ok&&!(pay>0.5)&&b.total>0.5?b.total:pay);
  const row=(l,v)=>`<dt>${l}</dt><dd>${v}</dd>`,up=isCur&&due(out)?upiLink(out,`LPG ${m.Flat}`):'';
  const det=`<div class="bd" ${openRow===id?'':'hidden'}><div style="font-weight:700;margin-top:6px">${esc(m.Flat)} · ${esc(who(m)||'—')} <span class="mut" style="font-weight:600">· ${roleOf(m)}</span></div><dl>
   ${ok?row('Invoice no.',`<small>${esc(invNo(m,M))}</small>`):''}
@@ -692,7 +712,7 @@ function billRow(m,M,isCur){
  </dl>
  ${up?`<a class="paybig" href="${esc(up)}">Pay ${inr(out)} with UPI</a><p class="mut" style="margin:6px 0 0;font-size:13px">Already paid? Post the screenshot in the LPG group – the MC will mark it paid.</p>`:''}
  <a href="#flat/${esc(encodeURIComponent(id))}" style="display:inline-block;margin-top:8px;font-weight:600">${up?'QR code, history & details':'History & details'} ›</a></div>`;
- return{st,html:`<div class="br" data-id="${esc(id)}" data-st="${st}" data-s="${esc((m.Flat+' '+who(m)+' '+(m.Owner||'')).toLowerCase())}"><button type="button" class="brh" aria-expanded="${openRow===id}"><span class="brf">${esc(m.Flat)}</span><span class="bru"><b>${esc(who(m)||'—')}</b>${use}</span><span class="brt">${tot==null?'—':tot<=0.5?'₹0':inr(tot)}${overdue?'<small>Overdue</small>':''}</span>${right}</button>${det}</div>`};
+ return{st,html:`<div class="br" data-id="${esc(id)}" data-st="${st}" data-s="${esc((m.Flat+' '+who(m)+' '+(m.Owner||'')).toLowerCase())}"><button type="button" class="brh" aria-expanded="${openRow===id}"><span class="brf">${esc(m.Flat)}</span><span class="bru"><b>${esc(who(m)||'—')}</b>${pcl&&!has?'':use}${pcl}</span><span class="brt">${tot==null?'—':tot<=0.5?'₹0':inr(tot)}${overdue?'<small>Overdue</small>':''}</span>${right}</button>${det}</div>`};
 }
 function vHome(){
  const ms=months(),cur=ms[ms.length-1]||lastMonth();if(!hm)hm=cur;const M=hm,isCur=M===cur,list=active();
@@ -793,7 +813,7 @@ function stockTables(mc,lim){const L=stockLog(),ms=stockMonths();if(!L.ev.length
  <h3>Stock by month</h3><div class="scroll"><table class="stack"><thead><tr><th>Month</th><th class="n">Opening</th><th class="n">+ Bought</th><th class="n">− To bank</th><th class="n">− Taken by flats</th><th class="n">+ Returned</th><th class="n">Count diff. / adj.</th><th class="n">Closing</th></tr></thead><tbody>
  ${ms.map(r=>`<tr><td><b>${esc(mName(r.M))}</b></td><td class="n">${fmt(r.open)}</td><td class="n">${r.bought?fmt(r.bought):'—'}</td><td class="n">${r.bank?fmt(r.bank):'—'}</td><td class="n">${r.flat?fmt(r.flat):'—'}</td><td class="n">${r.ret?fmt(r.ret):'—'}</td><td class="n"${r.diff?' style="color:var(--red)"':''}>${r.diff?sg(r.diff):'—'}</td><td class="n"><b>${fmt(r.close)}</b></td></tr>`).join('')}</tbody></table></div>
  <h3>Stock log – who took what, when</h3><div class="scroll"><table class="stack" id="sl"><thead><tr><th>Date</th><th>What</th><th class="n">Cylinders</th><th>Taken by / for</th><th class="n">In store after</th><th>Note</th>${mc?'<th></th>':''}</tr></thead><tbody>
- ${L.ev.slice().reverse().slice(0,lim||9999).map(e=>`<tr data-id="${esc(e.ID)}"><td>${esc(fDate(e.Date))}</td><td>${esc(STK[e.Type]||e.Type)}</td><td class="n">${e.Type==='Opening'||e.Type==='Count'?`= ${fmt(e.Cylinders)}${e.diff?`<br><small style="color:var(--red)">${sg(e.diff)} vs log</small>`:''}`:sg(e.chg)}</td><td>${esc(stkWho(e))}</td><td class="n"><b>${fmt(e.after)}</b></td><td>${esc(e.Note||'')}${e.Type==='To flat'&&e.FlatID&&!e.Charged&&!isCyl(mem(e.FlatID))?`<br><small>Added to the ${esc(mName(e.Date.slice(0,7)))} bill</small>`:''}${e.EnteredBy?`<br><small class="mut">by ${esc(e.EnteredBy)}</small>`:''}</td>${mc?`<td>${e.pid?'<small class="mut">edit in Purchases</small>':'<button class="btn s" data-del>Delete</button>'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
+ ${L.ev.slice().reverse().slice(0,lim||9999).map(e=>`<tr data-id="${esc(e.ID)}"><td>${esc(fDate(e.Date))}</td><td>${esc(STK[e.Type]||e.Type)}</td><td class="n">${e.Type==='Opening'||e.Type==='Count'?`= ${fmt(e.Cylinders)}${e.diff?`<br><small style="color:var(--red)">${sg(e.diff)} vs log</small>`:''}`:sg(e.chg)}</td><td>${esc(stkWho(e))}</td><td class="n"><b>${fmt(e.after)}</b></td><td>${esc(e.Note||'')}${e.Type==='To flat'&&e.FlatID&&!e.Charged?`<br><small>Billed in the ${esc(invT(e.Date.slice(0,7)))}</small>`:''}${e.EnteredBy?`<br><small class="mut">by ${esc(e.EnteredBy)}</small>`:''}</td>${mc?`<td>${e.pid?'<small class="mut">edit in Purchases</small>':'<button class="btn s" data-del>Delete</button>'}</td>`:''}</tr>`).join('')}</tbody></table></div>`}
 function mStock(){const L=stockLog(),list=D.members.slice().sort(nat);
  $('#mv').innerHTML=`<h3 style="margin-top:0">Stock log</h3><p class="mut" style="margin-top:0">Record every full cylinder that leaves or comes back to the LPG store: connected to the bank, taken by a flat or a person (e.g. Jagan), or returned. A cylinder taken by a flat is <b>added to that flat’s bill</b> for the month, at the cost of one cylinder. Purchases are added automatically from <b>Purchases & rate</b>, with the stock count made at each delivery. Everyone can see this log on the <b>Gas account</b> page.</p>
  <form id="kf" class="grid2" style="align-items:end">
@@ -964,11 +984,12 @@ function mSend(){
  <h3>Payment reminders</h3><p class="mut">${dues.length} flats with money pending, largest first.</p>
  <table class="stack"><thead><tr><th>Flat</th><th>Name</th><th class="n">Pending</th><th></th></tr></thead><tbody>${dues.map(({m,out})=>`<tr><td><b>${esc(m.Flat)}</b></td><td>${esc(who(m))}<br><small class="mut">${esc([blk(m),m.Occupancy].filter(Boolean).join(' · '))}</small></td><td class="n" style="color:var(--red)"><b>${inr(out)}</b></td><td><div class="row" style="flex-wrap:nowrap"><a class="btn s wa" href="${esc(wa(billPhone(m),remindText(m,out)))}" target="_blank" rel="noopener">Remind</a><button class="btn s" data-pay="${esc(m.FlatID)}">Record payment</button>${m.OwnerPhone&&phone(m.OwnerPhone)!==phone(billPhone(m))?`<a class="btn s" href="${esc(wa(m.OwnerPhone,remindText(m,out)))}" target="_blank" rel="noopener">Owner</a>`:''}</div></td></tr>`).join('')}</tbody></table>`;
  $('#mv').innerHTML=h;
+ if(sm!==months().slice(-1)[0]){const w=document.createElement('p');w.className='note';w.style.cssText='border-left-color:var(--warn);font-weight:600';w.textContent='This is an older invoice ('+invT(sm)+'). For this month’s bills choose '+invT(months().slice(-1)[0])+' above. Sending an old bill again does not change its date.';const n=$('#mv .mnav');(n?n.parentNode:$('#mv')).insertBefore(w,n?n.nextSibling:$('#mv').firstChild)}
  bindMonthNav($('#mv'),sm,mSend);
  const gp=()=>{const t=groupMsg(sm,$('#gl').checked);$('#gm').textContent=t;$('#gs').href='https://wa.me/?text='+encodeURIComponent(t)};gp();$('#gl').onchange=gp;
  $('#gc').onclick=async()=>{try{await navigator.clipboard.writeText($('#gm').textContent);toast('Copied – paste it in the LPG group')}catch{toast('Select the text and copy it')}};
  for(const b of $$('[data-pay]'))b.onclick=()=>{payPre=b.dataset.pay;location.hash='mc/payments'};
- $('#st').onclick=e=>{const a=e.target.closest('[data-send]');if(!a)return;const id=a.closest('tr').dataset.id;const r=rd(sm,id);if(r)r.SentAt=new Date().toISOString();apiPost('markSent',{month:sm,flatId:id}).catch(()=>{});setTimeout(mSend,400)};
+ $('#st').onclick=e=>{const a=e.target.closest('[data-send]');if(!a)return;const id=a.closest('tr').dataset.id;const r=rd(sm,id);if(r&&String(r.SentAt||'').trim()){toast('Sent again – the first sent date ('+fDate(String(r.SentAt).slice(0,10))+') is kept');return}if(r)r.SentAt=new Date().toISOString();apiPost('markSent',{month:sm,flatId:id}).catch(()=>{});setTimeout(mSend,400)};
 }
 let payPre='';
 function mPayments(){
