@@ -130,6 +130,7 @@ table.acct tr.mh th{background:var(--pan);color:var(--ink);font-size:15px;border
 .bd{padding:6px 14px 16px;background:var(--pan)}
 .bd dl{display:grid;grid-template-columns:1fr auto;gap:4px 12px;margin:6px 0 10px;font-size:14.5px}.bd dt{color:var(--mut)}.bd dd{margin:0;text-align:right;font-weight:600}
 .bd .tot{font-size:18px;font-weight:800}
+.ytab th,.ytab td{padding-left:4px;padding-right:4px}.ytab th{white-space:normal;vertical-align:bottom}
 #ut .bd dl{grid-template-columns:auto minmax(0,1fr)}#ut .bd dt{white-space:nowrap}#ut .bd dd{overflow-wrap:anywhere}
 .paybig{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:12px;background:#0b7a3e;color:#fff !important;font-weight:800;font-size:17px;text-decoration:none}
 details.accd{margin:10px 0 16px}details.accd>summary{cursor:pointer;font-weight:700;color:var(--sl);min-height:44px;display:flex;align-items:center}
@@ -409,6 +410,14 @@ function cashFor(M){const cs=CS();if(!cs||M<cs)return null;return memo('cash'+M,
    rin:D.payments.filter(p=>inM(p.Date,c)&&!isJ(p)),pout:D.purchases.filter(p=>inM(p.Date,c)),gas:sm('',x=>x.k==='rec'),lpg:sm('',x=>x.k==='lpg'),exp:sm('',x=>x.k==='exp')};
   cash=r.cash.close;bank=r.bank.close}
  return r})}
+// Gas yield: cylinders connected to the LPG bank (stock log, "To bank") vs gas billed on meters, month by month
+function gasRows(){return memo('gasRows',()=>{const L=stockLog();if(!L.started)return [];
+ const k0=(L.ev.filter(e=>/Opening|Count/.test(e.Type)).map(e=>e.Date).sort()[0]||'').slice(0,7),out=[];let rc=0,rs=0,ru=0;
+ for(const K of months().filter(K=>K>=k0)){let u=0,n=0;for(const m of active()){const b=bill(m.FlatID,K);if(b&&b.approved&&!b.empty&&!b.cyl){u+=b.units;n++}}
+  const c=sum(L.ev.filter(e=>e.Type==='To bank'&&e.Date.slice(0,7)===K),e=>e.Cylinders),pc=m3pc(K);if(!n||!c)continue;
+  const g=c*pc;rc+=c;rs+=g;ru+=u;out.push({K,c,pc,g,u,y:Math.round((u-g)*1000)/1000,run:Math.round((ru-rs)*1000)/1000,avg:ru/rc})}
+ return out})}
+function yieldAvg(rows){const c=sum(rows,r=>r.c),u=sum(rows,r=>r.u),g=sum(rows,r=>r.g);return c?{c,u,g,per:u/c,pct:(u/g-1)*100,from:rows[0].K,to:rows[rows.length-1].K}:null}
 function monthSummary(M){
  const B=rateBasis(M),ps=D.purchases.filter(p=>p.Month===M).sort((a,b)=>a.Date<b.Date?-1:1),st=stockFor(M),ca=cashFor(M),m3c=m3pc(M);
  let m3=0,amt=0,n=0;for(const m of active()){const b=bill(m.FlatID,M);if(b&&b.approved&&!b.empty){n++;amt+=b.total;if(!b.cyl)m3+=b.units}}
@@ -427,7 +436,7 @@ function monthSummary(M){
  ${(()=>{const L=stockLog();if(!L.started)return '';
   const tbOf=K=>sum(L.ev.filter(e=>e.Type==='To bank'&&e.Date.slice(0,7)===K),e=>e.Cylinders);
   const mOf=K=>{let t=0,c=0;for(const m of active()){const b=bill(m.FlatID,K);if(b&&b.approved&&!b.empty&&!b.cyl){t+=b.units;c++}}return c?t:0};
-  const tb=tbOf(M),sup=tb*m3c;if(!tb||!m3)return '';const d=r2(sup-m3),pc=d/sup*100,w=v=>fmt3(Math.abs(v))+' m³';
+  const tb=tbOf(M),sup=tb*m3c;if(!tb||!m3)return '';const d=Math.round((sup-m3)*1000)/1000,pc=d/sup*100,w=v=>fmt3(Math.abs(v))+' m³';
   const P=prevKey(M),late=L.ev.filter(e=>e.Type==='To bank'&&e.Date.slice(0,7)===P&&e.Date.slice(8)>='20');
   let ks=[],k=M;for(let i=0;i<3;i++){if(tbOf(k)||mOf(k))ks.unshift(k);k=prevKey(k)}const k0=(L.ev.filter(e=>/Opening|Count/.test(e.Type)).map(e=>e.Date).sort()[0]||'').slice(0,7);ks=ks.filter(K=>mOf(K)>0&&K>=k0);
   const c3=sum(ks,tbOf),s3=sum(ks,K=>tbOf(K)*m3pc(K)),u3=sum(ks,mOf),d3=s3-u3;
@@ -435,9 +444,9 @@ function monthSummary(M){
    :`The cylinders connected in ${esc(mName(M))} hold <b>more</b> gas than the meters show. Part of it is usually still in the LPG bank at month end and is used next month; a small loss in pipes and meter rounding also counts here.`;
   return `<h4>6 · Gas check · LPG bank vs meters · ${esc(mName(M))}</h4>
   <p class="mut" style="margin:0 0 6px">Only cylinders <b>connected to the LPG bank</b> are counted, against flats with <b>meters</b>. Cylinders taken to a flat (Staff, 1201 Sherina) are not in this check – they are billed by cylinder.</p>
-  <div class="figs">${fig('Connected to LPG bank · '+fmt(tb)+' cyl',fmt3(sup)+' m³')}${fig('Used on meters',fmt3(m3)+' m³')}${fig(Math.abs(d)<0.05?'Difference':d>0?'Cylinders more by':'Meters more by',w(d)+' <small>('+fmt(Math.abs(pc),1)+'%)</small>',Math.abs(pc)>15?'hi':'')}</div>
-  <p class="calc">${fmt(tb)} cylinders × ${fmt(m3c)} m³ = ${fmt3(sup)} m³ · ${fmt3(sup)} − ${fmt3(m3)} = ${d<0?'−':''}${w(d)}. ${why}</p>
-  ${ks.length>1?`<p class="calc"><b>Last ${ks.length} months</b> (${esc(mName(ks[0]))} – ${esc(mName(ks[ks.length-1]))}): ${fmt(c3)} cylinders = ${fmt3(s3)} m³ connected, ${fmt3(u3)} m³ on meters → <b>${Math.abs(d3)<0.05?'same':d3>0?'cylinders '+w(d3)+' more':'meters '+w(d3)+' more'}</b> (${fmt(Math.abs(d3/s3*100),1)}%). Single months swing; this longer total is the one to watch. A big gap month after month can mean a leak, a stuck meter or missing readings.</p>`:''}`})()}
+  <div class="figs">${fig('Connected to LPG bank · '+fmt(tb)+' cyl',fmt3(sup)+' m³')}${fig('Used on meters',fmt3(m3)+' m³')}${fig(Math.abs(d)<0.05?'Difference':d<0?'Yield more (billed extra)':'Short (billed less)',(Math.abs(d)<0.05?'':d<0?'+':'−')+w(d)+' <small>('+(d<0?'+':'−')+fmt(Math.abs(pc),1)+'%)</small>',Math.abs(pc)>15?'hi':'')}</div>
+  <p class="calc">${fmt(tb)} cylinders × ${fmt(m3c)} m³ = ${fmt3(sup)} m³ · billed ${fmt3(m3)} − connected ${fmt3(sup)} = <b>${d<0?'+':d>0?'−':''}${w(d)}</b> (plus = more gas billed than connected, minus = less billed). ${why}</p>
+  ${ks.length>1?`<p class="calc"><b>Last ${ks.length} months</b> (${esc(mName(ks[0]))} – ${esc(mName(ks[ks.length-1]))}): ${fmt(c3)} cylinders = ${fmt3(s3)} m³ connected, ${fmt3(u3)} m³ on meters → <b>${Math.abs(d3)<0.05?'same':(d3<0?'+':'−')+w(d3)+(d3<0?' yield more':' short')}</b> (${d3<0?'+':'−'}${fmt(Math.abs(d3/s3*100),1)}%). Single months swing; this longer total is the one to watch. A big gap month after month can mean a leak, a stuck meter or missing readings.</p>`:''}${(()=>{const A=yieldAvg(gasRows().filter(r=>r.K<=M).slice(-12));return A?`<p class="calc"><b>Average yield</b> ${esc(mName(A.from))} – ${esc(mName(A.to))}: ${fmt3(A.u)} m³ ÷ ${fmt(A.c)} cylinders = <b>${fmt3(A.per)} m³ / cylinder</b> (rate uses ${fmt(m3c)} m³ · ${A.pct>=0?'+':'−'}${fmt(Math.abs(A.pct),1)}%). <a href="#report" data-yield>Full yield statement ›</a></p>`:''})()}`})()}
  </section>`;
 }
 const invNo=(m,M)=>`LPG-${inv(M).replace('-','')}-${String(m?.Flat||'').replace(/\s+/g,'')}`;
@@ -810,7 +819,7 @@ function vReport(){
  const ms=months(),cur=ms[ms.length-1]||lastMonth();if(!hm)hm=cur;
  const L=stockLog(),st=stockFor(hm),ca=cashFor(hm),f0=L.started?L.ev.find(x=>x.Type==='Opening'||x.Type==='Count').Date.slice(0,7):'';
  const start=[f0&&prevKey(f0),CS()].filter(Boolean).sort()[0]||'';const ov=[];if(start)for(let k=start;k<=prevKey(thisMonth());k=nextKey(k))ov.push(k);
- const sg=v=>v>0?'+'+fmt(v):v<0?'−'+fmt(-v):'0';
+ const sg=v=>v>0?'+'+fmt(v):v<0?'−'+fmt(-v):'0',fig2=(l,v,c='')=>`<div class="fig ${c}"><span>${l}</span><b>${v}</b></div>`;
  $('#v').innerHTML=`<div class="pghead"><div><h2>LPG account · ${esc(invT(hm))}</h2><p style="margin:0;font-weight:600">${esc(useT(hm))}</p><p class="mut" style="margin:0">Purchase, rate, gas used, cylinder stock and cash for one month. Open to all members.</p></div>
  ${monthNav(hm)}</div>
  ${monthSummary(hm)}
@@ -820,10 +829,18 @@ function vReport(){
  ${ca.mv.map(x=>`<tr><td>${esc(fDate(x.d))}</td><td>${esc(x.t)}</td><td>${esc(x.a)}</td><td class="n">${x.v>0?'₹'+f2(x.v):''}</td><td class="n">${x.v<0?'₹'+f2(-x.v):''}</td></tr>`).join('')}
  </tbody><tfoot><tr><th colspan="3">Closing ₹${f2(ca.close)} · in hand ₹${f2(ca.cash.close)} · bank ₹${f2(ca.bank.close)}</th><th class="n">₹${f2(ca.in)}</th><th class="n">₹${f2(ca.out)}</th></tr></tfoot></table></div>`:`<p class="mut">${CS()?`Cash is kept from ${esc(mName(inv(CS())))}.`:'Cash is kept from the month the MC enters the opening cash.'}</p>`}
  ${ov.length?`<h3>Month by month</h3><div class="scroll"><table class="acct"><thead><tr><th>Invoice</th><th class="n">Opening stock</th><th class="n">Bought</th><th class="n">Used / taken</th><th class="n">Closing stock</th><th class="n">Opening cash</th><th class="n">Received</th><th class="n">Paid for LPG</th><th class="n">Closing cash</th></tr></thead><tbody>${ov.slice().reverse().map(k=>{const s=stockFor(k),c=cashFor(k);return`<tr><td><b>${esc(mName(inv(k)))}</b></td><td class="n">${s?fmt(s.open):'—'}</td><td class="n">${s?fmt(s.bought):'—'}</td><td class="n">${s?fmt(s.bank+s.flat):'—'}</td><td class="n"><b>${s?fmt(s.close):'—'}</b></td><td class="n">${c?'₹'+fmt(c.open):'—'}</td><td class="n">${c?'₹'+fmt(c.in):'—'}</td><td class="n">${c?'₹'+fmt(c.out):'—'}</td><td class="n"><b>${c?'₹'+fmt(c.close):'—'}</b></td></tr>`}).join('')}</tbody></table></div>`:''}
+ ${(()=>{const R=gasRows().slice(-12),A=yieldAvg(R);if(!A)return '';const sg=v=>(v>0.0005?'+':v<-0.0005?'−':'')+fmt3(Math.abs(v));
+  return `<h3 id="yield">Gas check · yield statement</h3><div class="figs">${fig2('Average yield · m³ per cylinder',fmt3(A.per),'hi')}${fig2('Rate uses · m³ per cylinder',fmt(m3pc(R[R.length-1].K)))}${fig2('Yield '+esc(mShort(A.from))+' – '+esc(mShort(A.to)),sg(A.u-A.g)+' m³ <small>('+(A.pct>=0?'+':'−')+fmt(Math.abs(A.pct),1)+'%)</small>')}</div>
+  <div class="scroll"><table class="acct ytab"><thead><tr><th>Usage</th><th class="n">Cyl</th><th class="n">Billed m³</th><th class="n">Yield m³</th><th class="n">Running</th><th class="n">m³/cyl</th></tr></thead><tbody>
+  ${R.map(r=>`<tr><td>${esc(mShort(r.K))}</td><td class="n">${fmt(r.c)}</td><td class="n">${fmt3(r.u)}</td><td class="n" style="color:${r.y<0?'var(--warn)':'var(--ok)'}"><b>${sg(r.y)}</b></td><td class="n">${sg(r.run)}</td><td class="n">${fmt3(r.u/r.c)}</td></tr>`).join('')}
+  </tbody><tfoot><tr><th>Total</th><th class="n">${fmt(A.c)}</th><th class="n">${fmt3(A.u)}</th><th class="n">${sg(A.u-A.g)}</th><th></th><th class="n">${fmt3(A.per)}</th></tr></tfoot></table></div>
+  <p class="mut">Yield = billed on meters − gas connected (cylinders × ${fmt(m3pc(R[R.length-1].K))} m³; ${fmt(A.c)} cylinders = ${fmt3(A.g)} m³ in all). Only cylinders connected to the LPG bank and flats with meters are counted (cylinders taken to a flat are billed by cylinder). <b>+</b> = more gas billed than connected, <b>−</b> = less. Single months swing because gas connected late in a month is used the next month – watch the average and the running total: near or above the rate’s m³ per cylinder is fine; well below it month after month can mean a leak, a stuck meter or missing readings. Shows the last 12 months, kept from ${esc(mName(R[0].K))}; earlier years are in the old Excel report.</p>`})()}
  <p class="mut">${start?`As in the Excel files: the invoice of a month bills the previous month’s usage at the previous month’s purchase rate; stock and cash are the movements in the invoice month. Kept from the ${esc(mName(inv(start)))} invoice. `:''}Earlier months come from the old Excel sheets: bills and rates only, without stock or cash.</p>${annualHtml()}${safetyHtml()}`;
  $('#fys')&&($('#fys').onchange=e=>{annual.sel=+e.target.value;vReport()});
  bindMonthNav($('#v'),hm,vReport);
+ if(window._goYield){window._goYield=0;setTimeout(()=>$('#yield')?.scrollIntoView(),60)}
 }
+document.addEventListener('click',e=>{if(e.target.closest('[data-yield]')){window._goYield=1;if(location.hash==='#report'){e.preventDefault();window._goYield=0;$('#yield')?.scrollIntoView({behavior:'smooth'})}}});
 
 /* ======== MC views ======== */
 function mcSteps(){const W=rm||lastMonth(),list=active(),meters=list.filter(m=>!isCyl(m));
